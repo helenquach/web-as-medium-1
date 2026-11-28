@@ -199,7 +199,7 @@ function generateRandomItem() {
   }
 }
 
-function initializeRandomItems() {
+function initializeRandomItems(hours, minutes, seconds) {
   // Remove any existing generated items
   clearItems();
 
