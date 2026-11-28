@@ -146,7 +146,7 @@ function updateTime() {
   }
 
   // Update counter and generate random items based on the current time
-  //updateCounter();
+  updateCounter();
 
   // Format the time to be in 12-hour format with AM/PM
   const ampm = hours >= 12 ? 'PM' : 'AM';
@@ -164,10 +164,12 @@ function updateTime() {
 
 function closeOffice() {
   document.querySelector(".transition-circle").classList.add("active");
-  handleOff();
+  setTimeout(2000, handleOff);
 }
 
 function handleOff() {
+  clearItems();
+  document.querySelector(".transition-circle").classList.remove("active");
   document.body.classList.add("off");
   const d = new Date();
   let day = d.getDay();
