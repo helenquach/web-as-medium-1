@@ -55,7 +55,12 @@ img {
   right: 1em;
   display: flex;
   gap: 4px;
+  background-color: white;
   z-index: 9998;
+}
+
+.test-form > div > input {
+  width: 24px;
 }
 
 .date-time-wrapper {
@@ -89,6 +94,12 @@ img {
   justify-content: center;
   align-items: center;
   gap: 1em;
+}
+
+.times-bold {
+  font-family: "Times New Roman", serif;
+  font-weight: 700;
+  font-style: normal;
 }
 
 .instrument-serif-regular {

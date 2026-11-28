@@ -1,5 +1,8 @@
 let db;
 let counter = 0;
+let hours = 0;
+let minutes = 0;
+let seconds = 0;
 
 document.addEventListener("DOMContentLoaded", () => {
   //getDB();
@@ -34,12 +37,12 @@ document.addEventListener("DOMContentLoaded", () => {
   });
 
   document.querySelector(".submit-time-button").addEventListener("click", () => {
-    const hoursValue = document.querySelector("#hours-input").value;
-    const minutesValue = document.querySelector("#minutes-input").value;
-    let hours = parseInt(hoursValue);
-    let minutes = minutesValue ? parseInt(minutesValue) : 0;
-    if (hours >= 0 && hours < 25 && minutes >= 0 && minutes < 60) {
-      initializeRandomItems(hours, minutes, 0);
+    let hoursValue = document.querySelector("#hours-input").value;
+    let minutesValue = document.querySelector("#minutes-input").value;
+    hoursValue = parseInt(hoursValue);
+    minutesValue = minutesValue ? parseInt(minutesValue) : 0;
+    if (hoursValue >= 0 && hoursValue < 25 && minutesValue >= 0 && minutesValue < 60) {
+      initializeRandomItems(hoursValue, minutesValue, 0);
     }
   });
 });
@@ -49,10 +52,32 @@ function addMessage() {
   const message = document.querySelector(".message");
   let spaceHeight = document.body.offsetHeight;
   let spaceWidth = document.body.offsetWidth;
+
   const newMessage = message.cloneNode(true);
+  newMessage.classList.add("generated");
+
+  // Update active messages
+  if (hours >= 9 && hours < 17) {
+    activeMessages = messages.slice(0, Math.min(messages.length, hours - 8));
+  }
+
+  // Get random message from pool of unused messages
+  if (unusedMessages.length === 0) {
+    unusedMessages = [...activeMessages];
+  }
+  const randomMessageIndex = Math.floor(Math.random() * unusedMessages.length);
+  newMessage.textContent = unusedMessages[randomMessageIndex];
+  unusedMessages.splice(randomMessageIndex, 1);
+
+  // Get random font size
   const randomFontSize = Math.round(Math.random() * 64 + 16);
   newMessage.style.fontSize = randomFontSize + 'px'; // Random font size between 16px and 80px
-  newMessage.classList.add("generated");
+
+  // Get random font
+  const randomFontIndex = Math.floor(Math.random() * fonts.length);
+  newMessage.classList.add(fonts[randomFontIndex]);
+
+  // Append message and position
   generatedItemsContainer.appendChild(newMessage);
   newMessage.style.top = Math.round(Math.random() * spaceHeight - (newMessage.offsetHeight * 0.5)) + 'px';
   newMessage.style.left = Math.round(Math.random() * spaceWidth - (newMessage.offsetWidth * 0.5)) + 'px';
@@ -104,28 +129,28 @@ function updateTime() {
   let day = days[d.getDay()];
   let date = d.getDate();
   let year = d.getFullYear();
-  let hours = d.getHours();
-  let minutes = d.getMinutes();
-  let seconds = d.getSeconds();
+  hours = d.getHours();
+  minutes = d.getMinutes();
+  seconds = d.getSeconds();
 
   // Update counter and generate random items based on the current time
-  //updateCounter(hours, minutes);
+  //updateCounter();
 
   // Format the time to be in 12-hour format with AM/PM
   const ampm = hours >= 12 ? 'PM' : 'AM';
-  hours = hours % 12;
-  hours = hours ? hours : 12; // the hour '0' should be '12'
-  minutes = minutes < 10 ? '0' + minutes : minutes;
-  seconds = seconds < 10 ? '0' + seconds : seconds;
+  let formattedHours = hours % 12;
+  formattedHours = formattedHours ? formattedHours : 12; // the hour '0' should be '12'
+  let formattedMinutes = minutes < 10 ? '0' + minutes : minutes;
+  let formattedSeconds = seconds < 10 ? '0' + seconds : seconds;
 
   // Update the date and time string
-  const formattedDate = `${day}, ${month} ${date}, ${year}, ${hours}:${minutes}:${seconds} ${ampm}`;
+  const formattedDate = `${day}, ${month} ${date}, ${year}, ${formattedHours}:${formattedMinutes}:${formattedSeconds} ${ampm}`;
   document.querySelector(".date-time").textContent = formattedDate;
 
   setTimeout(updateTime, 1000);
 }
 
-function updateCounter(hours, minutes) {
+function updateCounter() {
   // If current time is between 9AM and 5PM
   if (hours >= 9 && hours < 17) {
     if (hours === 9 && counter === 600) {
@@ -174,7 +199,7 @@ function generateRandomItem() {
   }
 }
 
-function initializeRandomItems(hours, minutes, seconds) {
+function initializeRandomItems() {
   // Remove any existing generated items
   clearItems();
 
@@ -243,11 +268,20 @@ let unusedImages = [...images];
 const messages = [
   "You are on the clock.",
   "You are still on the clock.",
+  "Another day, another hour.",
+  "Work hard.",
+  "Time to stop procrastinating.",
   "Keep calm.",
   "Back to work.",
-  "Another day, another hour.",
-  "Time to stop procrastinating.",
   "Time is money.",
-  "Work hard.",
 ];
-let unusedMessages = [...messages];
+let activeMessages = [
+  "You are on the clock.",
+];
+let unusedMessages = [...activeMessages];
+
+const fonts = [
+  "times-bold",
+  "anton-regular",
+  "courier-prime-regular"
+]
