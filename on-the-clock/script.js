@@ -1,19 +1,23 @@
-let db;
+// let db;
 let counter = 0;
 let hours = 0;
 let minutes = 0;
 let seconds = 0;
+let onClock = true;
 
 document.addEventListener("DOMContentLoaded", () => {
   //getDB();
 
-  /*
   const d = new Date();
-  let hours = d.getHours();
-  let minutes = d.getMinutes();
-  let seconds = d.getSeconds();
+  hours = d.getHours();
+  minutes = d.getMinutes();
+  seconds = d.getSeconds();
+  onClock = hours >= 9 && hours < 17;
   initializeRandomItems(hours, minutes, seconds);
-  */
+
+  if (!onClock) {
+    handleOff();
+  }
 
   updateTime();
   document.querySelector(".add-message-button").addEventListener("click", () => {
@@ -21,7 +25,7 @@ document.addEventListener("DOMContentLoaded", () => {
   });
 
   document.querySelector(".add-multiple-message-button").addEventListener("click", () => {
-    for (let i = 0; i < 1214; i++) {
+    for (let i = 0; i < 100; i++) {
       addMessage();
     }
   });
@@ -54,10 +58,11 @@ function addMessage() {
   let spaceWidth = document.body.offsetWidth;
 
   const newMessage = message.cloneNode(true);
+  newMessage.classList.remove("content-on");
   newMessage.classList.add("generated");
 
   // Update active messages
-  if (hours >= 9 && hours < 17) {
+  if (onClock) {
     activeMessages = messages.slice(0, Math.min(messages.length, hours - 8));
   }
 
@@ -133,6 +138,13 @@ function updateTime() {
   minutes = d.getMinutes();
   seconds = d.getSeconds();
 
+  onClock = hours >= 9 && hours < 17;
+
+  // If time is exactly 5:00:00 PM, start transition
+  if (hours === 17 && minutes === 0 && seconds === 0) {
+    closeOffice();
+  }
+
   // Update counter and generate random items based on the current time
   //updateCounter();
 
@@ -150,30 +162,51 @@ function updateTime() {
   setTimeout(updateTime, 1000);
 }
 
+function closeOffice() {
+  document.querySelector(".transition-circle").classList.add("active");
+  handleOff();
+}
+
+function handleOff() {
+  document.body.classList.add("off");
+  const d = new Date();
+  let day = d.getDay();
+  const workMessage = document.querySelector("#work-message");
+  if (day < 5) {
+    workMessage.textContent = "Work will start tomorrow at 9:00 a.m.";
+  } else {
+    workMessage.textContent = "Work will start on Monday at 9:00 a.m.";
+  }
+}
+
+function handleOn() {
+  document.body.classList.remove("off");
+}
+
 function updateCounter() {
   // If current time is between 9AM and 5PM
   if (hours >= 9 && hours < 17) {
-    if (hours === 9 && counter === 600) {
+    if (hours === 9 && counter >= 600) {
       // Every 10 minutes between 9AM and 10AM, generate a random item
       generateRandomItem();
       resetCounter();
-    } else if (hours === 10 && counter === 300) {
+    } else if (hours === 10 && counter >= 300) {
       // Every 5 minutes between 10AM and 11AM, generate a random item
       generateRandomItem();
       resetCounter();
-    } else if (hours >= 11 && hours < 15 && counter === 60) {
+    } else if (hours >= 11 && hours < 15 && counter >= 60) {
       // Every 1 minute between 11AM and 3PM, generate a random item
       generateRandomItem();
       resetCounter();
-    } else if (hours === 15 && counter === 30) {
+    } else if (hours === 15 && counter >= 30) {
       // Every 30 seconds between 3PM and 4PM, generate a random item
       generateRandomItem();
       resetCounter();
-    } else if (hours === 16 && minutes < 50 && counter === 10) {
+    } else if (hours === 16 && minutes < 50 && counter >= 10) {
       // Every 10 seconds between 4:00PM and 4:50PM, generate a random item
       generateRandomItem();
       resetCounter();
-    } else if (hours === 16 && minutes >= 50) {
+    } else if (hours === 16 && minutes >= 50 && counter >= 1) {
       // Every second between 4:50PM and 5:00PM, generate a random item
       generateRandomItem();
       resetCounter();
@@ -243,24 +276,24 @@ function clearItems() {
   generatedItemsContainer.textContent = "";
 }
 
-function getDB() {
-  const request = indexedDB.open("database");
-  request.onerror = () => {
-    console.error("Database error: " + request.error);
-  };
-  request.onsuccess = (event) => {
-    db = event.target.result;
-  };
-  request.onupgradeneeded = (event) => {
-    db = event.target.result;
-    const objectStore = db.createObjectStore("visits", { keyPath: "id", autoIncrement: true });
-    objectStore.createIndex("timestamp", "timestamp", { unique: false });
-  }
-}
+// function getDB() {
+//   const request = indexedDB.open("database");
+//   request.onerror = () => {
+//     console.error("Database error: " + request.error);
+//   };
+//   request.onsuccess = (event) => {
+//     db = event.target.result;
+//   };
+//   request.onupgradeneeded = (event) => {
+//     db = event.target.result;
+//     const objectStore = db.createObjectStore("visits", { keyPath: "id", autoIncrement: true });
+//     objectStore.createIndex("timestamp", "timestamp", { unique: false });
+//   }
+// }
 
-function getLastVisit() {
+// function getLastVisit() {
 
-}
+// }
 
 const images = ["clock-1", "clock-2", "clock-3", "clock-4", "clock-5"];
 let unusedImages = [...images];
@@ -270,8 +303,8 @@ const messages = [
   "You are still on the clock.",
   "Another day, another hour.",
   "Work hard.",
-  "Time to stop procrastinating.",
   "Keep calm.",
+  "Time to stop procrastinating.",
   "Back to work.",
   "Time is money.",
 ];

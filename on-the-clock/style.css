@@ -6,6 +6,12 @@ body {
   height: 100%;
   overflow: hidden;
   background: white;
+  color: black;
+}
+
+body.off {
+  background: black;
+  color: white;
 }
 
 main {
@@ -63,12 +69,24 @@ img {
   width: 24px;
 }
 
+body.off .test-form {
+  background-color: black;
+}
+
 .date-time-wrapper {
   display: flex;
   align-items: center;
   justify-content: center;
   position: absolute;
   top: 1em;
+}
+
+.content-on {
+  display: block;
+}
+
+body.off .content-on {
+  display: none;
 }
 
 .message {
@@ -85,7 +103,7 @@ img {
   opacity: 0;
 }
 
-.template {
+.template, .hidden {
   display: none;
 }
 
@@ -96,6 +114,62 @@ img {
   gap: 1em;
 }
 
+.content-off {
+  display: none;
+}
+
+body.off .content-off {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+}
+
+.transition-circle-wrapper {
+  position: absolute;
+  top: 0;
+  left: 0;
+  height: 100vh;
+  width: 100vw;
+  pointer-events: none;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.transition-circle {
+  background-color: black;
+  border-radius: 50%;
+  width: 0;
+  height: 0;
+}
+
+.transition-circle.active {
+  animation: expandCircle 2s linear forwards;
+}
+
+@keyframes expandCircle {
+  0% {
+    width: 0px;
+    height: 0px;
+    border-radius: 50%;
+  }
+  20% {
+    width: 10vw;
+    height: 10vw;
+    border-radius: 50%;
+  }
+  75% {
+    width: calc(max(100vw, 100vh));
+    height: calc(max(100vw, 100vh));
+    border-radius: 50%;
+  }
+  100% {
+    width: 100%;
+    height: 100%;
+    border-radius: 0%;
+  }
+}
 .times-bold {
   font-family: "Times New Roman", serif;
   font-weight: 700;
