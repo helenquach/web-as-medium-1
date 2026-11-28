@@ -8,9 +8,13 @@ document.addEventListener("DOMContentLoaded", () => {
   });
 
   document.querySelector(".add-multiple-message-button").addEventListener("click", () => {
-    for (let i = 0; i < 1000; i++) {
+    for (let i = 0; i < 960; i++) {
       addMessage();
     }
+  });
+
+  document.querySelector(".add-image-button").addEventListener("click", () => {
+    addImage();
   });
 });
 
@@ -28,6 +32,25 @@ function addMessage() {
   newMessage.style.top = Math.round(Math.random() * spaceHeight - (newMessage.offsetHeight * 0.5)) + 'px';
   newMessage.style.left = Math.round(Math.random() * spaceWidth - (newMessage.offsetWidth * 0.5)) + 'px';
   newMessage.style.opacity = 1;
+}
+
+function addImage() {
+  const main = document.querySelector("main");
+  let spaceHeight = document.body.offsetHeight;
+  let spaceWidth = document.body.offsetWidth;
+  if (unusedImages.length === 0) {
+    unusedImages = [...images];
+  }
+  const randomIndex = Math.floor(Math.random() * unusedImages.length);
+  const imageClass = unusedImages[randomIndex];
+  const templateImage = document.querySelector(`.${imageClass}.template`);
+  const newImage = templateImage.cloneNode(true);
+  newImage.classList.remove("template");
+  main.appendChild(newImage);
+  newImage.style.top = Math.round(Math.random() * spaceHeight - (newImage.offsetHeight * 0.5)) + 'px';
+  newImage.style.left = Math.round(Math.random() * spaceWidth - (newImage.offsetWidth * 0.5)) + 'px';
+  newImage.style.opacity = 1;
+  unusedImages.splice(randomIndex, 1);
 }
 
 function updateTime() {
@@ -74,3 +97,17 @@ function getDB() {
 function getLastVisit() {
 
 }
+
+const images = ["clock-1", "clock-2", "clock-3", "clock-4", "clock-5"];
+let unusedImages = [...images];
+
+const messages = [
+  "You are on the clock.",
+  "You are still on the clock.",
+  "Keep calm.",
+  "Back to work.",
+  "Another day, another hour.",
+  "Time to stop procrastinating.",
+  "Time is money.",
+  "Work hard.",
+];
