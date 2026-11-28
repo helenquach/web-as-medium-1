@@ -1,0 +1,423 @@
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,100..1000;1,9..40,100..1000&family=Federo&display=swap');
+
+html {
+  scroll-behavior: smooth;
+}
+
+* {
+  box-sizing: border-box;
+  cursor: none !important;
+}
+
+body {
+  --green: #6B7445;
+  --light-green: #95A748;
+  --olive: #998731;
+  --pink: #DFB4BD;
+  --dark-blue: #204684;
+  --orange: #CF5527;
+  --cream: #EAE1CB;
+  --red: #94171F;
+  --dark-red: #7D2027;
+  --teal: #5FA8C2;
+  --blue: #7F929D;
+  --brown: #673C34;
+  --brown-alt: #5B3B1E;
+  --gold: #D2A432;
+
+  width: 100%;
+  margin: 0;
+  padding: 0 4em;
+
+  font-family: "DM Sans", sans-serif;
+  font-optical-sizing: auto;
+  font-weight: 400;
+  font-style: normal;
+}
+
+.background-pink {
+  background-color: var(--pink);
+}
+
+.background-orange {
+  background-color: var(--orange);
+}
+
+.background-green {
+  background-color: var(--green);
+}
+
+.background-light-green {
+  background-color: var(--light-green);
+}
+
+.background-olive {
+  background-color: var(--olive);
+}
+
+.background-dark-blue {
+  background-color: var(--dark-blue);
+}
+
+.background-red {
+  background-color: var(--red);
+}
+
+.background-blue {
+  background-color: var(--blue);
+}
+
+
+.background-teal {
+  background-color: var(--teal);
+}
+
+.background-brown {
+  background-color: var(--brown);
+}
+.background-brown-alt {
+  background-color: var(--brown-alt);
+}
+
+.background-gold {
+  background-color: var(--gold);
+}
+
+.background-dark-red {
+  background-color: var(--dark-red);
+}
+
+.color-dark-blue {
+  color: var(--dark-blue);
+}
+
+.color-blue {
+  color: var(--blue);
+}
+
+.color-green {
+  color: var(--green);
+}
+
+.color-light-green {
+  color: var(--light-green);
+}
+
+.color-olive {
+  color: var(--olive);
+}
+
+.color-cream {
+  color: var(--cream);
+}
+
+.color-pink {
+  color: var(--pink);
+}
+
+.color-gold {
+  color: var(--gold);
+}
+
+.color-orange {
+  color: var(--orange);
+}
+
+.color-brown {
+  color: var(--brown);
+}
+
+.color-brown-alt {
+  color: var(--brown-alt);
+}
+
+.color-red {
+  color: var(--red);
+}
+
+.color-dark-red {
+  color: var(--dark-red);
+}
+
+a {
+  color: currentColor;
+  text-decoration: none;
+}
+
+nav {
+  width: 100%;
+  font-family: "Federo", sans-serif;
+  font-weight: 400;
+  font-style: normal;
+  margin-bottom: 2em;
+}
+
+nav ul {
+  list-style-type: none;
+  height: fit-content;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0.5em 0;
+}
+
+nav a:hover {
+  text-decoration: underline;
+}
+
+main {
+  width: 100%;
+  margin-bottom: 8em;
+}
+
+h1, h2 {
+  font-family: "Federo", sans-serif;
+  font-weight: 400;
+  font-style: normal;
+}
+
+#home-button {
+  font-size: 1.25em;
+}
+
+.prev-next-links {
+  display: flex;
+  justify-content: space-between;
+}
+
+.prev-link, .next-link {
+  display: flex;
+  gap: 4px;
+  align-items: center;
+}
+
+.prev-link:hover, .next-link:hover {
+  text-decoration: underline;
+}
+
+.content {
+  display: flex;
+  width: 100%;
+  justify-content: space-between;
+  gap: 8em;
+  margin-bottom: 4em;
+}
+
+.content-left {
+  width: 50%;
+}
+
+.back-button {
+  display: flex;
+  gap: 2px;
+  align-items: center;
+  transform: translate(-1em, 0);
+  margin-bottom: 2em;
+  width: fit-content;
+}
+
+.back-button:hover {
+  text-decoration: underline;
+}
+
+.description {
+  margin-top: 6em;
+  margin-bottom: 6em;
+  line-height: 1.5;
+}
+
+.info {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+}
+
+.info > div {
+  display: flex;
+  justify-content: space-between;
+  border-bottom: 1.5px solid;
+  padding: 1.5em 0;
+}
+
+.info > div:nth-child(1) {
+  border-top: 1.5px solid;
+}
+
+.property {
+  font-weight: 600;
+}
+
+.value {
+  text-align: right;
+  padding-left: 4em;
+}
+
+.current-image {
+  position: relative;
+  width: 40vw;
+  max-height: 90vh;
+  margin-bottom: 2em;
+}
+
+.current-image img {
+  width: 100%;
+  height: 100%;
+  max-width: 100%;
+  max-height: 90vh;
+  object-fit: contain;
+}
+
+.thumbnail-images {
+  display: flex;
+  gap: 1em;
+}
+
+.thumbnail-image {
+  height: 6em;
+}
+
+.thumbnail-image img {
+  height: 100%;
+}
+
+.thumbnail-image img:hover {
+  opacity: 0.9;
+}
+
+.cursor {
+  width: 1.5em;
+  height: 1.5em;
+  opacity: 0;
+  position: fixed;
+  left: -0.75em;
+  top: -0.75em;
+  pointer-events: none;
+  z-index: 9999;
+  transition: width 0.1s ease, height 0.1s ease;
+  filter: drop-shadow( 1px 1px 1px rgba(0, 0, 0, .25));
+}
+
+.cursor svg {
+  width: 100%;
+  height: 100%;
+}
+
+.cursor.hover {
+  width: 2.5em;
+  height: 2.5em;
+  color: white;
+  mix-blend-mode: difference;
+}
+
+.template {
+  display: none;
+}
+
+.tags .value {
+  line-height: 1.5em;
+}
+
+.tag {
+  display: inline;
+}
+
+.tag:hover {
+  text-decoration: underline;
+}
+
+.toggle-button {
+  display: flex;
+  position: absolute;
+  justify-content: center;
+  align-items: center;
+  top: 2em;
+  right: 2em;
+  height: 3em;
+  width: 3em;
+  border-radius: 50%;
+  border: 1.5px solid;
+  background-color: rgba(0,0,0,0.8);
+  color: var(--cream);
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+
+.current-image:hover > .toggle-button {
+  opacity: 1;
+}
+
+.current-image:has(.full-image) .show-icon {
+  display: block;
+}
+
+.current-image:has(.full-image) .hide-icon {
+  display: none;
+}
+
+.current-image:has(.frame-image) .show-icon {
+  display: none;
+
+}
+.current-image:has(.frame-image) .hide-icon {
+  display: block;
+}
+
+.toggle-button:hover {
+  background-color: var(--cream);
+  color: rgba(0,0,0,1);
+}
+
+.hidden {
+  display: none;
+}
+
+.tooltip {
+  position: absolute;
+  padding: 0.25em 0;
+  width: 6.5em;
+  transform: translate(-5.5em, 0);
+  font-family: "DM Sans", sans-serif;
+  font-optical-sizing: auto;
+  font-weight: 400;
+  font-style: normal;
+  color: var(--cream);
+  background-color: rgba(0,0,0,0.8);
+}
+
+@media screen and (max-width: 768px) {
+  body {
+    padding: 0 2em;
+  }
+  .content {
+    flex-direction: column-reverse;
+    gap: 2em;
+  }
+  .content-left {
+    width: 100%;
+  }
+  .content-right {
+    width: 100%;
+    margin-top: 2em;
+  }
+  .current-image {
+    width: 100%;
+  }
+  h1 {
+    margin-top: 1em;
+  }
+}
+
+@media screen and (min-width: 768px) {
+  .content {
+    gap: 4em;
+  }
+  .content-left {
+    width: 60%;
+  }
+}
+
+@media screen and (min-width: 992px) {
+  .content-left {
+    width: 50%;
+  }
+}

@@ -1,0 +1,45 @@
+body {
+  margin: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+}
+
+main {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  height: 100vh;
+}
+
+.test-buttons {
+  position: absolute;
+  top: 1em;
+  left: 1em;
+  display: flex;
+  gap: 4px;
+  z-index: 9999;
+}
+
+.date-time-wrapper {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: absolute;
+  top: 1em;
+}
+
+.message {
+  font-size: 1.5em;
+  font-weight: bold;
+  pointer-events: none;
+}
+
+.message.duplicate {
+  position: absolute;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  overflow: hidden;
+  opacity: 0;
+}
