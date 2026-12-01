@@ -241,16 +241,15 @@ function generateRandomItem() {
 }
 
 function initializeRandomItems(hours, minutes, seconds) {
-  // Remove any existing generated items
-  clearItems();
-
-  // Generate random items based on elapsed time since 9AM
-  let numItems = 0;
-
   if (hours >= 9 && hours < 17) {
     if (!onClock) {
       openOffice();
     }
+    // Remove any existing generated items
+    clearItems();
+
+    // Generate random items based on elapsed time since 9AM
+    let numItems = 0;
     switch (hours) {
       case 9:
         numItems = Math.floor(minutes / 10);
@@ -275,14 +274,13 @@ function initializeRandomItems(hours, minutes, seconds) {
         }
         break;
     }
+    for (let i = 0; i < numItems; i++) {
+      generateRandomItem();
+    }
   } else {
     if (onClock) {
       closeOffice();
     }
-  }
-
-  for (let i = 0; i < numItems; i++) {
-    generateRandomItem();
   }
 }
 
