@@ -5,6 +5,9 @@ let minutes = 0;
 let seconds = 0;
 let onClock = true;
 
+let hoursValue;
+let minutesValue;
+
 document.addEventListener("DOMContentLoaded", () => {
   //getDB();
 
@@ -39,12 +42,16 @@ document.addEventListener("DOMContentLoaded", () => {
   });
 
   document.querySelector(".submit-time-button").addEventListener("click", () => {
-    let hoursValue = document.querySelector("#hours-input").value;
-    let minutesValue = document.querySelector("#minutes-input").value;
-    hoursValue = parseInt(hoursValue);
-    minutesValue = minutesValue ? parseInt(minutesValue) : 0;
-    if (hoursValue >= 0 && hoursValue < 25 && minutesValue >= 0 && minutesValue < 60) {
-      initializeRandomItems(hoursValue, minutesValue, 0);
+    hoursValue = document.querySelector("#hours-input").value;
+    minutesValue = document.querySelector("#minutes-input").value;
+    if (!hoursValue && !minutesValue) {
+      initializeRandomItems(hours, minutes, seconds);
+    } else {
+      let hoursValueInt = hoursValue ? parseInt(hoursValue) : 0;
+      let minutesValueInt = minutesValue ? parseInt(minutesValue) : 0;
+      if (hoursValueInt >= 0 && hoursValueInt < 25 && minutesValueInt >= 0 && minutesValueInt < 60) {
+        initializeRandomItems(hoursValueInt, minutesValueInt, 0);
+      }
     }
   });
 });
@@ -192,29 +199,31 @@ function handleOn() {
 }
 
 function updateCounter() {
+  let hoursCounter = hoursValue ? parseInt(hoursValue) : hours;
+  let minutesCounter = hoursValue ? minutesValue ? parseInt(minutesValue) : 0 : minutes;
   // If current time is between 9AM and 5PM
   if (onClock) {
-    if (hours === 9 && counter >= 600) {
+    if (hoursCounter === 9 && counter >= 600) {
       // Every 10 minutes between 9AM and 10AM, generate a random item
       generateRandomItem();
       resetCounter();
-    } else if (hours === 10 && counter >= 300) {
+    } else if (hoursCounter === 10 && counter >= 300) {
       // Every 5 minutes between 10AM and 11AM, generate a random item
       generateRandomItem();
       resetCounter();
-    } else if (hours >= 11 && hours < 15 && counter >= 60) {
+    } else if (hoursCounter >= 11 && hours < 15 && counter >= 60) {
       // Every 1 minute between 11AM and 3PM, generate a random item
       generateRandomItem();
       resetCounter();
-    } else if (hours === 15 && counter >= 30) {
+    } else if (hoursCounter === 15 && counter >= 30) {
       // Every 30 seconds between 3PM and 4PM, generate a random item
       generateRandomItem();
       resetCounter();
-    } else if (hours === 16 && minutes < 50 && counter >= 10) {
+    } else if (hoursCounter === 16 && minutesCounter < 50 && counter >= 10) {
       // Every 10 seconds between 4:00PM and 4:50PM, generate a random item
       generateRandomItem();
       resetCounter();
-    } else if (hours === 16 && minutes >= 50 && counter >= 1) {
+    } else if (hoursCounter === 16 && minutesCounter >= 50 && counter >= 1) {
       // Every second between 4:50PM and 5:00PM, generate a random item
       generateRandomItem();
       resetCounter();
