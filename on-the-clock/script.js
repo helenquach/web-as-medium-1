@@ -89,8 +89,8 @@ function addMessage() {
 
   // Append message and position
   generatedItemsContainer.appendChild(newMessage);
-  newMessage.style.top = Math.round(Math.random() * spaceHeight - (newMessage.offsetHeight * 0.5)) + 'px';
-  newMessage.style.left = Math.round(Math.random() * spaceWidth - (newMessage.offsetWidth * 0.5)) + 'px';
+  newMessage.style.top = `calc(${Math.round(Math.random() * 100)}% - ${Math.round(newMessage.offsetHeight * 0.5)}px)`;
+  newMessage.style.left = `calc(${Math.round(Math.random() * 100)}% - ${Math.round(newMessage.offsetWidth * 0.5)}px)`;
   newMessage.style.opacity = 1;
 }
 
@@ -125,8 +125,8 @@ function addImage() {
   imageWrapper.appendChild(newImage);
 
   // Set random position for the image wrapper
-  imageWrapper.style.top = Math.round(Math.random() * spaceHeight - (randomImageSize * 0.5)) + 'px';
-  imageWrapper.style.left = Math.round(Math.random() * spaceWidth - (randomImageSize * 0.5)) + 'px';
+  imageWrapper.style.top = `calc(${Math.round(Math.random() * 100)}% - ${Math.round(randomImageSize * 0.5)}px)`;
+  imageWrapper.style.left = `calc(${Math.round(Math.random() * 100)}% - ${Math.round(randomImageSize * 0.5)}px)`;
 }
 
 function updateTime() {
