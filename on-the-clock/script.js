@@ -15,29 +15,27 @@ document.addEventListener("DOMContentLoaded", () => {
   onClock = hours >= 9 && hours < 17;
   initializeRandomItems(hours, minutes, seconds);
 
-  if (!onClock) {
-    handleOff();
-  }
-
   updateTime();
   document.querySelector(".add-message-button").addEventListener("click", () => {
     addMessage();
-  });
-
-  document.querySelector(".add-multiple-message-button").addEventListener("click", () => {
-    for (let i = 0; i < 100; i++) {
-      addMessage();
-    }
   });
 
   document.querySelector(".add-image-button").addEventListener("click", () => {
     addImage();
   });
 
-  document.querySelector(".add-multiple-image-button").addEventListener("click", () => {
-    for (let i = 0; i < 64; i++) {
-      addImage();
+  document.querySelector(".add-item-button").addEventListener("click", () => {
+    generateRandomItem();
+  });
+
+  document.querySelector(".add-multiple-item-button").addEventListener("click", () => {
+    for (let i = 0; i < 100; i++) {
+      generateRandomItem();
     }
+  });
+
+  document.querySelector(".clear-button").addEventListener("click", () => {
+    clearItems();
   });
 
   document.querySelector(".submit-time-button").addEventListener("click", () => {
@@ -138,7 +136,9 @@ function updateTime() {
   minutes = d.getMinutes();
   seconds = d.getSeconds();
 
-  onClock = hours >= 9 && hours < 17;
+  if (hours === 9 && minutes === 0 && seconds === 0) {
+    openOffice();
+  }
 
   // If time is exactly 5:00:00 PM, start transition
   if (hours === 17 && minutes === 0 && seconds === 0) {
@@ -163,8 +163,9 @@ function updateTime() {
 }
 
 function closeOffice() {
+  onClock = false;
   document.querySelector(".transition-circle").classList.add("active");
-  setTimeout(2000, handleOff);
+  setTimeout(handleOff, 2000);
 }
 
 function handleOff() {
@@ -181,13 +182,18 @@ function handleOff() {
   }
 }
 
+function openOffice() {
+  onClock = true;
+  handleOn();
+}
+
 function handleOn() {
   document.body.classList.remove("off");
 }
 
 function updateCounter() {
   // If current time is between 9AM and 5PM
-  if (hours >= 9 && hours < 17) {
+  if (onClock) {
     if (hours === 9 && counter >= 600) {
       // Every 10 minutes between 9AM and 10AM, generate a random item
       generateRandomItem();
@@ -242,6 +248,9 @@ function initializeRandomItems(hours, minutes, seconds) {
   let numItems = 0;
 
   if (hours >= 9 && hours < 17) {
+    if (!onClock) {
+      openOffice();
+    }
     switch (hours) {
       case 9:
         numItems = Math.floor(minutes / 10);
@@ -265,6 +274,10 @@ function initializeRandomItems(hours, minutes, seconds) {
           numItems = 678 + seconds + (60 * (minutes % 10));
         }
         break;
+    }
+  } else {
+    if (onClock) {
+      closeOffice();
     }
   }
 
