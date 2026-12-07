@@ -1,0 +1,63 @@
+<!DOCTYPE html><!--document type declaration-->
+<html>
+    <head><!-- a container for metadata -->
+        <meta charset="utf-8"><!--charset: character encoding capable of encoding all characters on the web  -->
+        <meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1"><!--for browser compatibility: choose rendering engine to view the page in an correct view (for old ver. IE)  -->
+        <title>9 to 5</title><!--declaring the title, or name, of the HTML document. displayed in the browser's title bar-->
+        <meta name="description" content=""><!--keywords/snippet for search engines-->
+        <meta name="viewport" content="width=device-width"><!--the browser will (probably) render the width of the page at the width of its own screen -->
+        <link rel="stylesheet" href="./style.css">
+        <script src="./script.js"></script>
+    </head>
+    <body>
+      <main>
+        <div class="test-buttons hidden">
+          <button class="add-message-button">Add message</button>
+          <button class="add-image-button">Add image</button>
+          <button class="add-item-button">Add item</button>
+          <button class="add-multiple-item-button">Add multiple items</button>
+          <button class="clear-button">Clear</button>
+        </div>
+        <div class="test-form hidden">
+          <div>
+            <label for="hours">Hours:</label>
+            <input type="text" name="hours" id="hours-input" required/>
+          </div>
+          <div>
+            <label for="minutes">Minutes:</label>
+            <input type="text" name="minutes" id="minutes-input" required/>
+          </div>
+          <div>
+            <button class="submit-time-button">Submit</button>
+          </div>
+        </div>
+
+      <div class="content-off">
+        <div>You are off the clock.</div>
+        <div id="work-message">Work will start at 9:00 a.m.</div>
+      </div>
+
+      <div class="content-on">
+        <div class="message">You are on the clock.</div>
+        <div>Work will end at 5:00 p.m.</div>
+      </div>
+
+
+      <div class="generated-items"></div>
+      <div class="image-wrapper template"></div>
+      <img class="image clock-1 template" src="./images/clock_1.webp"/>
+      <img class="image clock-2 template" src="./images/clock_2_distorted.webp"/>
+      <img class="image clock-3 template" src="./images/clock_3.webp"/>
+      <img class="image clock-4 template" src="./images/clock_4.webp"/>
+      <img class="image clock-5 template" src="./images/clock_5_distorted.webp"/>
+      <div class="transition-circle-wrapper">
+        <div class="transition-circle"></div>
+      </div>
+
+
+        <div class="date-time-wrapper">
+          <div class="date-time"></div>
+        </div>
+      </main>
+    </body>
+</html>
