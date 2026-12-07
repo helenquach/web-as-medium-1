@@ -276,7 +276,8 @@ function generateRandomItem() {
 function initializeRandomItems(hours, minutes, seconds) {
   if (hours >= 9 && hours < 17) {
     if (!onClock) {
-      openOffice();
+      onClock = true;
+      document.body.classList.remove("off");
     }
     // Remove any existing generated items
     clearItems();
@@ -312,7 +313,8 @@ function initializeRandomItems(hours, minutes, seconds) {
     }
   } else {
     if (onClock) {
-      closeOffice();
+      onClock = false;
+      document.body.classList.add("off");
     }
   }
 }
