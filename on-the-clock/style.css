@@ -55,7 +55,7 @@ img {
   left: 1em;
   display: flex;
   gap: 4px;
-  z-index: 9999;
+  z-index: 9997;
 }
 
 .test-form {
@@ -82,8 +82,10 @@ body.off .test-form {
   justify-content: center;
   position: absolute;
   top: 1em;
+  z-index: 9999;
+  color: white;
+  mix-blend-mode: exclusion;
 }
-
 .content-on, .content-off {
   font-size: 2em;
 }
