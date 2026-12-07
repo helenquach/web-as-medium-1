@@ -351,4 +351,6 @@ const fonts = [
   "arial-bold",
   "calibri-regular",
   "calibri-bold",
+  "aptos-regular",
+  "aptos-bold",
 ]
