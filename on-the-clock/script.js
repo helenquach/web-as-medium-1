@@ -1,4 +1,3 @@
-// let db;
 let counter = 0;
 let hours = 0;
 let minutes = 0;
@@ -9,16 +8,26 @@ let hoursValue;
 let minutesValue;
 
 document.addEventListener("DOMContentLoaded", () => {
-  //getDB();
 
+  // Get current time
   const d = new Date();
   hours = d.getHours();
   minutes = d.getMinutes();
   seconds = d.getSeconds();
+
+  // If current time is outside of working hours, set initial state to off
   onClock = hours >= 9 && hours < 17;
+  if (!onClock) {
+    document.body.classList.add("off");
+  }
+
+  // Generate random items based on current time
   initializeRandomItems(hours, minutes, seconds);
 
+  // Start the clock
   updateTime();
+
+  /* Test button click handlers */
   document.querySelector(".add-message-button").addEventListener("click", () => {
     addMessage();
   });
@@ -56,17 +65,17 @@ document.addEventListener("DOMContentLoaded", () => {
   });
 });
 
+// Creates a new message and adds it to the items container
 function addMessage() {
   const generatedItemsContainer = document.querySelector(".generated-items");
   const message = document.querySelector(".message");
-  let spaceHeight = document.body.offsetHeight;
-  let spaceWidth = document.body.offsetWidth;
 
+  // Clone the template message
   const newMessage = message.cloneNode(true);
   newMessage.classList.remove("content-on");
   newMessage.classList.add("generated");
 
-  // Update active messages
+  // Update active messages based on current time
   if (onClock) {
     activeMessages = messages.slice(0, Math.min(messages.length, hours - 8));
   }
@@ -87,19 +96,18 @@ function addMessage() {
   const randomFontIndex = Math.floor(Math.random() * fonts.length);
   newMessage.classList.add(fonts[randomFontIndex]);
 
-  // Append message and position
+  // Append message and position message
   generatedItemsContainer.appendChild(newMessage);
   newMessage.style.top = `calc(${Math.round(Math.random() * 100)}% - ${Math.round(newMessage.offsetHeight * 0.5)}px)`;
   newMessage.style.left = `calc(${Math.round(Math.random() * 100)}% - ${Math.round(newMessage.offsetWidth * 0.5)}px)`;
   newMessage.style.opacity = 1;
 }
 
+// Creates a new image and adds it to the items container
 function addImage() {
   const generatedItemsContainer = document.querySelector(".generated-items");
-  let spaceHeight = document.body.offsetHeight;
-  let spaceWidth = document.body.offsetWidth;
 
-  //Create image wrapper and apppend to main
+  // Create image wrapper and apppend to container
   const imageWrapper = document.createElement("div");
   imageWrapper.classList.add("image-wrapper");
   generatedItemsContainer.appendChild(imageWrapper);
@@ -129,6 +137,7 @@ function addImage() {
   imageWrapper.style.left = `calc(${Math.round(Math.random() * 100)}% - ${Math.round(randomImageSize * 0.5)}px)`;
 }
 
+// Update clock, counter, state based on user's current time
 function updateTime() {
   const months = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
   const days = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
@@ -143,6 +152,7 @@ function updateTime() {
   minutes = d.getMinutes();
   seconds = d.getSeconds();
 
+  // If time is exactly 9:00:00 AM, start transition
   if (hours === 9 && minutes === 0 && seconds === 0) {
     openOffice();
   }
@@ -166,15 +176,18 @@ function updateTime() {
   const formattedDate = `${day}, ${month} ${date}, ${year}, ${formattedHours}:${formattedMinutes}:${formattedSeconds} ${ampm}`;
   document.querySelector(".date-time").textContent = formattedDate;
 
+  // After 1 second, recall function
   setTimeout(updateTime, 1000);
 }
 
+/* Transitions from open to closed */
 function closeOffice() {
   onClock = false;
   document.querySelector(".transition-circle").classList.add("active");
   setTimeout(handleOff, 2000);
 }
 
+/* Clears all items and update content for off screen based on current day */
 function handleOff() {
   clearItems();
   document.querySelector(".transition-circle").classList.remove("active");
@@ -182,22 +195,31 @@ function handleOff() {
   const d = new Date();
   let day = d.getDay();
   const workMessage = document.querySelector("#work-message");
-  if (day < 5) {
+  if (day < 5) { // TRUE if day is not Friday nor Saturday
     workMessage.textContent = "Work will start tomorrow at 9:00 a.m.";
   } else {
     workMessage.textContent = "Work will start on Monday at 9:00 a.m.";
   }
 }
 
+/* Transitions from closed to open */
 function openOffice() {
   onClock = true;
-  handleOn();
+  const transitionCircle = document.querySelector(".transition-circle");
+  transitionCircle.classList.add("white");
+  transitionCircle.classList.add("active");
+  setTimeout(handleOn, 2000);
 }
 
+/* Changes look of website to show on status */
 function handleOn() {
+  const transitionCircle = document.querySelector(".transition-circle");
+  transitionCircle.classList.remove("white");
+  transitionCircle.classList.remove("active");
   document.body.classList.remove("off");
 }
 
+/* Determines whether or not to generate an item based on counter value */
 function updateCounter() {
   let hoursCounter = hoursValue ? parseInt(hoursValue) : hours;
   let minutesCounter = hoursValue ? minutesValue ? parseInt(minutesValue) : 0 : minutes;
@@ -234,11 +256,12 @@ function updateCounter() {
   return;
 }
 
+/* Resets counter value to 0 */
 function resetCounter() {
-  // Reset counter to 0
   counter = 0;
 }
 
+/* Generates either an item or an image */
 function generateRandomItem() {
   // 10% chance of generating an image instead of a message
   const generateImage = Math.random() < 0.1;
@@ -249,6 +272,7 @@ function generateRandomItem() {
   }
 }
 
+/* Initializes state by generating an amount of items based on inputted time */
 function initializeRandomItems(hours, minutes, seconds) {
   if (hours >= 9 && hours < 17) {
     if (!onClock) {
@@ -293,30 +317,13 @@ function initializeRandomItems(hours, minutes, seconds) {
   }
 }
 
+/* Clears the items container */
 function clearItems() {
   const generatedItemsContainer = document.querySelector(".generated-items");
   generatedItemsContainer.textContent = "";
 }
 
-// function getDB() {
-//   const request = indexedDB.open("database");
-//   request.onerror = () => {
-//     console.error("Database error: " + request.error);
-//   };
-//   request.onsuccess = (event) => {
-//     db = event.target.result;
-//   };
-//   request.onupgradeneeded = (event) => {
-//     db = event.target.result;
-//     const objectStore = db.createObjectStore("visits", { keyPath: "id", autoIncrement: true });
-//     objectStore.createIndex("timestamp", "timestamp", { unique: false });
-//   }
-// }
-
-// function getLastVisit() {
-
-// }
-
+/* *** DATA *** */
 const images = ["clock-1", "clock-2", "clock-3", "clock-4", "clock-5"];
 let unusedImages = [...images];
 
@@ -336,7 +343,10 @@ let activeMessages = [
 let unusedMessages = [...activeMessages];
 
 const fonts = [
+  "times-regular",
   "times-bold",
-  "anton-regular",
-  "courier-prime-regular"
+  "arial-regular",
+  "arial-bold",
+  "calibri-regular",
+  "calibri-bold",
 ]

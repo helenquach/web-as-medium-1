@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Anton&family=Courier+Prime:ital,wght@0,400;0,700;1,400;1,700&family=Instrument+Serif:ital@0;1&family=Science+Gothic:wght@100..900&display=swap');
+@import url("https://use.typekit.net/kdb2pec.css");
 
 body {
   margin: 0;
@@ -7,6 +7,9 @@ body {
   overflow: hidden;
   background: white;
   color: black;
+  font-family: "calibri", sans-serif;
+  font-weight: 400;
+  font-style: normal;
 }
 
 body.off {
@@ -81,6 +84,10 @@ body.off .test-form {
   top: 1em;
 }
 
+.content-on, .content-off {
+  font-size: 2em;
+}
+
 .content-on {
   display: block;
 }
@@ -148,6 +155,10 @@ body.off .content-off {
   animation: expandCircle 2s linear forwards;
 }
 
+.transition-circle.white {
+  background-color: white;
+}
+
 @keyframes expandCircle {
   0% {
     width: 0px;
@@ -170,61 +181,39 @@ body.off .content-off {
     border-radius: 0%;
   }
 }
+
+.times-regular {
+  font-family: "Times New Roman", serif;
+  font-weight: 400;
+  font-style: normal;
+}
+
 .times-bold {
   font-family: "Times New Roman", serif;
   font-weight: 700;
   font-style: normal;
 }
 
-.instrument-serif-regular {
-  font-family: "Instrument Serif", serif;
+.arial-regular {
+  font-family: "arial", sans-serif;
   font-weight: 400;
   font-style: normal;
 }
 
-.instrument-serif-regular-italic {
-  font-family: "Instrument Serif", serif;
-  font-weight: 400;
-  font-style: italic;
-}
-
-.science-gothic-regular {
-  font-family: "Science Gothic", sans-serif;
-  font-optical-sizing: auto;
-  font-weight: 400;
-  font-style: normal;
-  font-variation-settings:
-    "slnt" 0,
-    "wdth" 100,
-    "CTRS" 0;
-}
-
-.anton-regular {
-  font-family: "Anton", sans-serif;
-  font-weight: 400;
-  font-style: normal;
-}
-
-.courier-prime-regular {
-  font-family: "Courier Prime", monospace;
-  font-weight: 400;
-  font-style: normal;
-}
-
-.courier-prime-bold {
-  font-family: "Courier Prime", monospace;
+.arial-bold {
+  font-family: "arial", sans-serif;
   font-weight: 700;
   font-style: normal;
 }
 
-.courier-prime-regular-italic {
-  font-family: "Courier Prime", monospace;
+.calibri-regular {
+  font-family: "calibri", sans-serif;
   font-weight: 400;
-  font-style: italic;
+  font-style: normal;
 }
 
-.courier-prime-bold-italic {
-  font-family: "Courier Prime", monospace;
+.calibri-bold {
+  font-family: "calibri", sans-serif;
   font-weight: 700;
-  font-style: italic;
+  font-style: normal;
 }
