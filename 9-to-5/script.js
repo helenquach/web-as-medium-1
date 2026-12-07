@@ -1,3 +1,5 @@
+let db;
+
 let counter = 0;
 let hours = 0;
 let minutes = 0;
@@ -7,10 +9,13 @@ let onClock = true;
 let hoursValue;
 let minutesValue;
 
+let lastViewedDate;
+
 document.addEventListener("DOMContentLoaded", () => {
 
   // Get current time
   const d = new Date();
+  lastViewedDate = d;
   hours = d.getHours();
   minutes = d.getMinutes();
   seconds = d.getSeconds();
@@ -21,8 +26,8 @@ document.addEventListener("DOMContentLoaded", () => {
     document.body.classList.add("off");
   }
 
-  // Generate random items based on current time
-  initializeRandomItems(hours, minutes, seconds);
+  // Initialize items based on current time
+  initializeItems(d);
 
   // Start the clock
   updateTime();
@@ -63,6 +68,18 @@ document.addEventListener("DOMContentLoaded", () => {
       }
     }
   });
+
+  /* Handle switching tabs */
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden) {
+      // If tab is hidden, set last viewed date to current date
+      lastViewedDate = new Date();
+    } else {
+      // If tab is not hidden, update state based on current date
+      const d = new Date();
+      updateRandomItems(d.getHours(), d.getMinutes(), d.getSeconds());
+    }
+  });
 });
 
 // Creates a new message and adds it to the items container
@@ -101,6 +118,30 @@ function addMessage() {
   newMessage.style.top = `calc(${Math.round(Math.random() * 100)}% - ${Math.round(newMessage.offsetHeight * 0.5)}px)`;
   newMessage.style.left = `calc(${Math.round(Math.random() * 100)}% - ${Math.round(newMessage.offsetWidth * 0.5)}px)`;
   newMessage.style.opacity = 1;
+
+  // Add new message to database
+  if (db) {
+    const transaction = db.transaction("items", "readwrite");
+    transaction.oncomplete = () => {
+      //...
+    }
+    transaction.onerror = () => {
+      //...
+    }
+    const objectStore = transaction.objectStore("items");
+    const request = objectStore.add({
+      date: new Date().toDateString(),
+      html: newMessage.outerHTML,
+    })
+    request.onsuccess = () => { 
+      //...
+    }
+    request.onerror = () => {
+      console.log("Error adding message to DB");
+    }
+  } else {
+    console.log("Error finding DB");
+  }
 }
 
 // Creates a new image and adds it to the items container
@@ -135,6 +176,30 @@ function addImage() {
   // Set random position for the image wrapper
   imageWrapper.style.top = `calc(${Math.round(Math.random() * 100)}% - ${Math.round(randomImageSize * 0.5)}px)`;
   imageWrapper.style.left = `calc(${Math.round(Math.random() * 100)}% - ${Math.round(randomImageSize * 0.5)}px)`;
+
+  // Add image wrapper to database
+  if (db) {
+    const transaction = db.transaction("items", "readwrite");
+    transaction.oncomplete = () => {
+      //...
+    }
+    transaction.onerror = () => {
+      //...
+    }
+    const objectStore = transaction.objectStore("items");
+    const request = objectStore.add({
+      date: new Date().toDateString(),
+      html: imageWrapper.outerHTML,
+    })
+    request.onsuccess = () => { 
+      //...
+    }
+    request.onerror = () => {
+      console.log("Error adding message to DB");
+    }
+  } else {
+    console.log("Error finding DB");
+  }
 }
 
 // Update clock, counter, state based on user's current time
@@ -272,57 +337,125 @@ function generateRandomItem() {
   }
 }
 
+/* Initialize database value and populate container with items */
+function initializeItems(date) {
+  const generatedItemsContainer = document.querySelector(".generated-items");
+  let request = window.indexedDB.open("items", 1);
+  request.onerror = () => {
+    console.log("Error accessing database");
+  };
+  request.onupgradeneeded = (event) => {
+    db = event.target.result;
+    const objectStore = db.createObjectStore("items", { keyPath: "id", autoIncrement: true });
+    objectStore.createIndex("date", "date", { unique: false });
+    objectStore.createIndex("html", "html", { unique: false });
+  }
+  request.onsuccess = (event) => {
+    db = event.target.result;
+    const objectStore = db.transaction("items").objectStore("items");
+    objectStore.openCursor().onsuccess = (event) => {
+      const cursor = event.target.result;
+      if (cursor) {
+        if (date.toDateString() !== cursor.value.date) {
+          const clearRequest = db.transaction("items", "readwrite").objectStore("items").clear();
+          clearRequest.onsuccess = () => {
+            initializeRandomItems(hours, minutes, seconds);
+          }
+        } else {
+          generatedItemsContainer.innerHTML += cursor.value.html;
+          cursor.continue();
+        }
+      }
+    }
+  }
+}
+
 /* Initializes state by generating an amount of items based on inputted time */
 function initializeRandomItems(hours, minutes, seconds) {
   if (hours >= 9 && hours < 17) {
     if (!onClock) {
-      onClock = true;
-      document.body.classList.remove("off");
+      handleOn();
     }
+
     // Remove any existing generated items
     clearItems();
 
     // Generate random items based on elapsed time since 9AM
-    let numItems = 0;
-    switch (hours) {
-      case 9:
-        numItems = Math.floor(minutes / 10);
-        break;
-      case 10:
-        numItems = 6 + Math.floor(minutes / 5);
-        break;
-      case 11:
-      case 12:
-      case 13:
-      case 14:
-        numItems = 18 + (60 * (hours - 11)) +  minutes;
-        break;
-      case 15:
-        numItems = 258 + (minutes * 2);
-        break;
-      case 16:
-        if (minutes < 50) {
-          numItems = 378 + (minutes * 6);
-        } else {
-          numItems = 678 + seconds + (60 * (minutes % 10));
-        }
-        break;
-    }
+    const numItems = getNumItems(hours, minutes, seconds);
     for (let i = 0; i < numItems; i++) {
       generateRandomItem();
     }
   } else {
     if (onClock) {
-      onClock = false;
-      document.body.classList.add("off");
+      handleOff();
     }
   }
 }
 
+/* Updates state by generating amount of items in elapsed time since last viewed date */
+function updateRandomItems(hours, minutes, seconds) {
+  if (hours >= 9 && hours < 17) {
+    if (!onClock) {
+      handleOn();
+      clearItems();
+    }
+    // Generate random items based on elapsed time since last viewed date
+    const numItems = getNumItems(hours, minutes, seconds) - getNumItems(lastViewedDate.getHours(), lastViewedDate.getMinutes(), lastViewedDate.getSeconds());
+    console.log("Number of new items:" + numItems);
+    for (let i = 0; i < numItems; i++) {
+      generateRandomItem();
+    }
+  } else {
+    if (onClock) {
+      handleOff();
+    }
+  }
+}
+
+/* Returns number of items that should appear based on inputted time */
+function getNumItems(hours, minutes, seconds) {
+  let numItems = 0;
+  switch (hours) {
+    case 9:
+      numItems = Math.floor(minutes / 10);
+      break;
+    case 10:
+      numItems = 6 + Math.floor(minutes / 5);
+      break;
+    case 11:
+    case 12:
+    case 13:
+    case 14:
+      numItems = 18 + (60 * (hours - 11)) +  minutes;
+      break;
+    case 15:
+      numItems = 258 + (minutes * 2);
+      break;
+    case 16:
+      if (minutes < 50) {
+        numItems = 378 + (minutes * 6);
+      } else {
+        numItems = 678 + seconds + (60 * (minutes % 10));
+      }
+      break;
+  }
+  return numItems;
+}
+
 /* Clears the items container */
 function clearItems() {
-  const generatedItemsContainer = document.querySelector(".generated-items");
-  generatedItemsContainer.textContent = "";
+  if (db) {
+    const transaction = db.transaction("items", "readwrite");
+    const objectStore = transaction.objectStore("items");
+    const request = objectStore.clear();
+    request.onsuccess = () => {
+      const generatedItemsContainer = document.querySelector(".generated-items");
+      generatedItemsContainer.textContent = "";
+    }
+  } else {
+    const generatedItemsContainer = document.querySelector(".generated-items");
+    generatedItemsContainer.textContent = "";
+  }
 }
 
 /* *** DATA *** */
