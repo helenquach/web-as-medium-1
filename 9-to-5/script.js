@@ -33,26 +33,24 @@ document.addEventListener("DOMContentLoaded", () => {
   updateTime();
 
   /* Test button click handlers */
-  document.querySelector(".add-message-button").addEventListener("click", () => {
-    addMessage();
-  });
-
-  document.querySelector(".add-image-button").addEventListener("click", () => {
-    addImage();
-  });
-
   document.querySelector(".add-item-button").addEventListener("click", () => {
     generateRandomItem();
+    updateDB();
   });
 
   document.querySelector(".add-multiple-item-button").addEventListener("click", () => {
     for (let i = 0; i < 100; i++) {
       generateRandomItem();
     }
+    updateDB();
   });
 
-  document.querySelector(".clear-button").addEventListener("click", () => {
-    clearItems();
+  const clearButton = document.querySelector(".clear-button");
+  clearButton.addEventListener("click", () => {
+    clearButton.textContent = "Clear in progress...";
+    clearItems(() => {
+      clearButton.textContent = "Clear";
+    });
   });
 
   document.querySelector(".submit-time-button").addEventListener("click", () => {
@@ -118,30 +116,6 @@ function addMessage() {
   newMessage.style.top = `calc(${Math.round(Math.random() * 100)}% - ${Math.round(newMessage.offsetHeight * 0.5)}px)`;
   newMessage.style.left = `calc(${Math.round(Math.random() * 100)}% - ${Math.round(newMessage.offsetWidth * 0.5)}px)`;
   newMessage.style.opacity = 1;
-
-  // Add new message to database
-  if (db) {
-    const transaction = db.transaction("items", "readwrite");
-    transaction.oncomplete = () => {
-      //...
-    }
-    transaction.onerror = () => {
-      //...
-    }
-    const objectStore = transaction.objectStore("items");
-    const request = objectStore.add({
-      date: new Date().toDateString(),
-      html: newMessage.outerHTML,
-    })
-    request.onsuccess = () => { 
-      //...
-    }
-    request.onerror = () => {
-      console.log("Error adding message to DB");
-    }
-  } else {
-    console.log("Error finding DB");
-  }
 }
 
 // Creates a new image and adds it to the items container
@@ -176,30 +150,6 @@ function addImage() {
   // Set random position for the image wrapper
   imageWrapper.style.top = `calc(${Math.round(Math.random() * 100)}% - ${Math.round(randomImageSize * 0.5)}px)`;
   imageWrapper.style.left = `calc(${Math.round(Math.random() * 100)}% - ${Math.round(randomImageSize * 0.5)}px)`;
-
-  // Add image wrapper to database
-  if (db) {
-    const transaction = db.transaction("items", "readwrite");
-    transaction.oncomplete = () => {
-      //...
-    }
-    transaction.onerror = () => {
-      //...
-    }
-    const objectStore = transaction.objectStore("items");
-    const request = objectStore.add({
-      date: new Date().toDateString(),
-      html: imageWrapper.outerHTML,
-    })
-    request.onsuccess = () => { 
-      //...
-    }
-    request.onerror = () => {
-      console.log("Error adding message to DB");
-    }
-  } else {
-    console.log("Error finding DB");
-  }
 }
 
 // Update clock, counter, state based on user's current time
@@ -295,26 +245,32 @@ function updateCounter() {
       // Every 10 minutes between 9AM and 10AM, generate a random item
       generateRandomItem();
       resetCounter();
+      updateDB();
     } else if (hoursCounter === 10 && counter >= 300) {
       // Every 5 minutes between 10AM and 11AM, generate a random item
       generateRandomItem();
       resetCounter();
+      updateDB();
     } else if (hoursCounter >= 11 && hoursCounter < 15 && counter >= 60) {
       // Every 1 minute between 11AM and 3PM, generate a random item
       generateRandomItem();
       resetCounter();
+      updateDB();
     } else if (hoursCounter === 15 && counter >= 30) {
       // Every 30 seconds between 3PM and 4PM, generate a random item
       generateRandomItem();
       resetCounter();
+      updateDB();
     } else if (hoursCounter === 16 && minutesCounter < 50 && counter >= 10) {
       // Every 10 seconds between 4:00PM and 4:50PM, generate a random item
       generateRandomItem();
       resetCounter();
+      updateDB();
     } else if (hoursCounter === 16 && minutesCounter >= 50 && counter >= 1) {
       // Every second between 4:50PM and 5:00PM, generate a random item
       generateRandomItem();
       resetCounter();
+      updateDB();
     }
     // Update counter
     counter = counter + 1;
@@ -348,16 +304,20 @@ function initializeItems(date) {
   // Create database
   request.onupgradeneeded = (event) => {
     db = event.target.result;
-    const objectStore = db.createObjectStore("items", { keyPath: "id", autoIncrement: true });
-    objectStore.createIndex("date", "date", { unique: false });
-    objectStore.createIndex("html", "html", { unique: false });
+    const objectStore = db.createObjectStore("items", { keyPath: "id" });
+    objectStore.transaction.oncomplete = () => {
+      const itemsObjectStore = db.transaction("items", "readwrite").objectStore("items");
+      itemsObjectStore.add({
+        id: 1,
+        date: new Date().toDateString(),
+        html: "",
+      })
+    }
   }
   // Access database
   request.onsuccess = (event) => {
     db = event.target.result;
     const hours = date.getHours();
-    let firstChecked = false;
-    let keepData = false;
     if (hours >= 9 && hours < 17) {
       if (!onClock) {
         handleOn();
@@ -367,28 +327,12 @@ function initializeItems(date) {
       objectStore.openCursor().onsuccess = (event) => {
         const cursor = event.target.result;
         if (cursor) {
-          // If first item has not been checked
-          if (!firstChecked) {
-            // True if current date string does not match date of first item in database
-            if (date.toDateString() !== cursor.value.date) {
-              // Clear database
-              const clearRequest = db.transaction("items", "readwrite").objectStore("items").clear();
-              clearRequest.onsuccess = () => {
-                // Initialize container with randomly generated items
-                initializeRandomItems(hours, date.getMinutes(), date.getSeconds());
-              }
-            } else {
-              // If data matches current date, add this item to the container and continue
-              keepData = true;
-              generatedItemsContainer.innerHTML += cursor.value.html;
-              cursor.continue();
-            }
-            // Mark first item as checked
-            firstChecked = true;
-          } else if (keepData) {
-            // Add rest of the items to the container
-            generatedItemsContainer.innerHTML += cursor.value.html;
-            cursor.continue();
+          if (date.toDateString() !== cursor.value.date) {
+            clearItems(() => {
+              initializeRandomItems(hours, date.getMinutes(), date.getSeconds());
+            });
+          } else {
+            generatedItemsContainer.innerHTML = cursor.value.html;
           }
         }
         // If the container is empty, initialize container with randomly generated items
@@ -418,6 +362,7 @@ function initializeRandomItems(hours, minutes, seconds) {
       for (let i = 0; i < numItems; i++) {
         generateRandomItem();
       }
+      updateDB();
     });
     
   } else {
@@ -427,43 +372,54 @@ function initializeRandomItems(hours, minutes, seconds) {
   }
 }
 
-/* Updates state by generating amount of items in elapsed time since last viewed date */
-function updateRandomItems(currentDate, lastViewedDate) {
-  let currentDateHours, currentDateMinutes, currentDateSeconds, lastViewedDateHours, lastViewedDateMinutes, lastViewedDateSeconds;
-  currentDateHours = currentDate.getHours();
-  currentDateMinutes = currentDate.getMinutes();
-  currentDateSeconds = currentDate.getSeconds();
-  lastViewedDateHours = lastViewedDate.getHours();
-  lastViewedDateMinutes = lastViewedDate.getMinutes();
-  lastViewedDateSeconds = lastViewedDate.getSeconds();
-  if (currentDateHours >= 9 && currentDateHours < 17) {
-    // True if current day does not match last viewed day OR last viewed time is outside of working hours
-    if ((currentDate.toDateString() !== lastViewedDate.toDateString()) || (lastViewedDateHours < 9 || lastViewedDateHours >= 17)) {
-      lastViewedDateHours = 9;
-      lastViewedDateMinutes = 0;
-      lastViewedDateSeconds = 0;
-    } 
-    if (!onClock) {
-      handleOn();
-      // Clear existing items 
-      clearItems(() => {
-        // Generate random items based on elapsed time since last viewed date
-        const numItems = getNumItems(currentDateHours, currentDateMinutes, currentDateSeconds) - getNumItems(lastViewedDateHours, lastViewedDateMinutes, lastViewedDateSeconds);
-        for (let i = 0; i < numItems; i++) {
-          generateRandomItem();
-        }
-      })
-    } else {
-      // Generate random items based on elapsed time since last viewed date
-      const numItems = getNumItems(currentDateHours, currentDateMinutes, currentDateSeconds) - getNumItems(lastViewedDateHours, lastViewedDateMinutes, lastViewedDateSeconds);
+function updateRandomItems(clearItems, numItems) {
+  if (clearItems) {
+    clearItems(() => {
       for (let i = 0; i < numItems; i++) {
         generateRandomItem();
       }
+      updateDB();
+    });
+  } else {
+    for (let i = 0; i < numItems; i++) {
+      generateRandomItem();
+    }
+    updateDB();
+  }
+}
+
+function updateDB() {
+  if (db) {
+    const generatedItemsContainer = document.querySelector(".generated-items");
+    const objectStore = db.transaction("items", "readwrite").objectStore("items");
+    const request = objectStore.get(1);
+    request.onerror = () => {
+      console.log("Error adding message to DB");
+    }
+    request.onsuccess = (event) => {
+      const data = event.target.result;
+      if (data) {
+        data.html = generatedItemsContainer.innerHTML;
+        const requestUpdate = objectStore.put(data);
+        requestUpdate.onerror = () => {
+          console.log("Error updating DB");
+        }
+        requestUpdate.onsuccess = () => {
+          //...
+        }
+      } else {
+        const requestAdd = objectStore.add({
+          id: 1,
+          date: new Date().toDateString(),
+          html: generatedItemsContainer.innerHTML,
+        })
+        requestAdd.onerror = () => {
+          console.log("Error updating DB");
+        }
+      }
     }
   } else {
-    if (onClock) {
-      handleOff();
-    }
+    console.log("Error finding DB");
   }
 }
 
