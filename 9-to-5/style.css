@@ -110,6 +110,8 @@ body.off .content-on {
   white-space: nowrap;
   text-overflow: ellipsis;
   overflow: hidden;
+  width: fit-content;
+  height: fit-content;
   opacity: 0;
 }
 

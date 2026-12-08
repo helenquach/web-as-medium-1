@@ -77,7 +77,7 @@ document.addEventListener("DOMContentLoaded", () => {
     } else {
       // If tab is not hidden, update state based on current date
       const d = new Date();
-      updateRandomItems(d.getHours(), d.getMinutes(), d.getSeconds());
+      updateRandomItems(d, lastViewedDate);
     }
   });
 });
@@ -93,7 +93,7 @@ function addMessage() {
   newMessage.classList.add("generated");
 
   // Update active messages based on current time
-  if (onClock) {
+  if (hours >= 9 && hours < 17) {
     activeMessages = messages.slice(0, Math.min(messages.length, hours - 8));
   }
 
@@ -254,17 +254,18 @@ function closeOffice() {
 /* Clears all items and update content for off screen based on current day */
 function handleOff() {
   onClock = false;
-  clearItems();
-  document.querySelector(".transition-circle").classList.remove("active");
-  document.body.classList.add("off");
-  const d = new Date();
-  let day = d.getDay();
-  const workMessage = document.querySelector("#work-message");
-  if (day < 5) { // TRUE if day is not Friday nor Saturday
-    workMessage.textContent = "Work will start at 9:00 a.m.";
-  } else {
-    workMessage.textContent = "Work will start at 9:00 a.m. on Monday.";
-  }
+  clearItems(() => {
+    document.querySelector(".transition-circle").classList.remove("active");
+    document.body.classList.add("off");
+    const d = new Date();
+    let day = d.getDay();
+    const workMessage = document.querySelector("#work-message");
+    if (day < 5) { // TRUE if day is not Friday nor Saturday
+      workMessage.textContent = "Work will start at 9:00 a.m.";
+    } else {
+      workMessage.textContent = "Work will start at 9:00 a.m. on Monday.";
+    }
+  });
 }
 
 /* Transitions from closed to open */
@@ -298,7 +299,7 @@ function updateCounter() {
       // Every 5 minutes between 10AM and 11AM, generate a random item
       generateRandomItem();
       resetCounter();
-    } else if (hoursCounter >= 11 && hours < 15 && counter >= 60) {
+    } else if (hoursCounter >= 11 && hoursCounter < 15 && counter >= 60) {
       // Every 1 minute between 11AM and 3PM, generate a random item
       generateRandomItem();
       resetCounter();
@@ -353,7 +354,8 @@ function initializeItems(date) {
   request.onsuccess = (event) => {
     db = event.target.result;
     const hours = date.getHours();
-    console.log(hours);
+    let firstChecked = false;
+    let keepData = false;
     if (hours >= 9 && hours < 17) {
       if (!onClock) {
         handleOn();
@@ -362,12 +364,17 @@ function initializeItems(date) {
       objectStore.openCursor().onsuccess = (event) => {
         const cursor = event.target.result;
         if (cursor) {
-          if (date.toDateString() !== cursor.value.date) {
-            const clearRequest = db.transaction("items", "readwrite").objectStore("items").clear();
-            clearRequest.onsuccess = () => {
-              initializeRandomItems(hours, minutes, seconds);
+          if (!firstChecked) {
+            if (date.toDateString() !== cursor.value.date) {
+              const clearRequest = db.transaction("items", "readwrite").objectStore("items").clear();
+              clearRequest.onsuccess = () => {
+                initializeRandomItems(hours, date.getMinutes(), date.getSeconds());
+              }
+            } else {
+              keepData = true;
             }
-          } else {
+            firstChecked = true;
+          } else if (keepData) {
             generatedItemsContainer.innerHTML += cursor.value.html;
             cursor.continue();
           }
@@ -389,13 +396,14 @@ function initializeRandomItems(hours, minutes, seconds) {
     }
 
     // Remove any existing generated items
-    clearItems();
-
-    // Generate random items based on elapsed time since 9AM
-    const numItems = getNumItems(hours, minutes, seconds);
-    for (let i = 0; i < numItems; i++) {
-      generateRandomItem();
-    }
+    clearItems(() => {
+      // Generate random items based on elapsed time since 9AM
+      const numItems = getNumItems(hours, minutes, seconds);
+      for (let i = 0; i < numItems; i++) {
+        generateRandomItem();
+      }
+    });
+    
   } else {
     if (onClock) {
       handleOff();
@@ -404,17 +412,35 @@ function initializeRandomItems(hours, minutes, seconds) {
 }
 
 /* Updates state by generating amount of items in elapsed time since last viewed date */
-function updateRandomItems(hours, minutes, seconds) {
-  if (hours >= 9 && hours < 17) {
+function updateRandomItems(currentDate, lastViewedDate) {
+  let currentDateHours, currentDateMinutes, currentDateSeconds, lastViewedDateHours, lastViewedDateMinutes, lastViewedDateSeconds;
+  currentDateHours = currentDate.getHours();
+  currentDateMinutes = currentDate.getMinutes();
+  currentDateSeconds = currentDate.getSeconds();
+  lastViewedDateHours = lastViewedDate.getHours();
+  lastViewedDateMinutes = lastViewedDate.getMinutes();
+  lastViewedDateSeconds = lastViewedDate.getSeconds();
+  if (currentDateHours >= 9 && currentDateHours < 17) {
+    if ((currentDate.toDateString() !== lastViewedDate.toDateString()) || (lastViewedDateHours < 9 || lastViewedDateHours >= 17)) {
+      lastViewedDateHours = 9;
+      lastViewedDateMinutes = 0;
+      lastViewedDateSeconds = 0;
+    } 
     if (!onClock) {
       handleOn();
-      clearItems();
-    }
-    // Generate random items based on elapsed time since last viewed date
-    const numItems = getNumItems(hours, minutes, seconds) - getNumItems(lastViewedDate.getHours(), lastViewedDate.getMinutes(), lastViewedDate.getSeconds());
-    console.log("Number of new items:" + numItems);
-    for (let i = 0; i < numItems; i++) {
-      generateRandomItem();
+      clearItems(() => {
+        // Generate random items based on elapsed time since last viewed date
+        const numItems = getNumItems(currentDateHours, currentDateMinutes, currentDateSeconds) - getNumItems(lastViewedDateHours, lastViewedDateMinutes, lastViewedDateSeconds);
+        for (let i = 0; i < numItems; i++) {
+          generateRandomItem();
+        }
+      })
+    } else {
+      // Generate random items based on elapsed time since last viewed date
+      const numItems = getNumItems(currentDateHours, currentDateMinutes, currentDateSeconds) - getNumItems(lastViewedDateHours, lastViewedDateMinutes, lastViewedDateSeconds);
+      for (let i = 0; i < numItems; i++) {
+        generateRandomItem();
+      }
     }
   } else {
     if (onClock) {
@@ -454,7 +480,7 @@ function getNumItems(hours, minutes, seconds) {
 }
 
 /* Clears the items container */
-function clearItems() {
+function clearItems(callback) {
   if (db) {
     const transaction = db.transaction("items", "readwrite");
     const objectStore = transaction.objectStore("items");
@@ -462,10 +488,12 @@ function clearItems() {
     request.onsuccess = () => {
       const generatedItemsContainer = document.querySelector(".generated-items");
       generatedItemsContainer.textContent = "";
+      callback?.();
     }
   } else {
     const generatedItemsContainer = document.querySelector(".generated-items");
     generatedItemsContainer.textContent = "";
+    callback?.();
   }
 }
 
