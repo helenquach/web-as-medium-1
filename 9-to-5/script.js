@@ -75,7 +75,16 @@ document.addEventListener("DOMContentLoaded", () => {
     } else {
       // If tab is not hidden, update state based on current date
       const d = new Date();
-      updateRandomItems(d, lastViewedDate);
+      const lastViewedDateHours = lastViewedDate.getHours();
+      let clearItems = false;
+      let numItems;
+      if ((lastViewedDate.toDateString() !== d.toDateString()) || (lastViewedDateHours < 9 || lastViewedDateHours >= 17)) {
+        numItems = getNumItems(d.getHours(), d.getMinutes(), d.getSeconds());
+        clearItems = true;
+      } else {
+        numItems = getNumItems(d.getHours(), d.getMinutes(), d.getSeconds()) - getNumItems(lastViewedDateHours, lastViewedDate.getMinutes(), lastViewedDate.getSeconds());
+      }
+      updateRandomItems(clearItems, numItems);
     }
   });
 });
@@ -333,6 +342,8 @@ function initializeItems(date) {
             });
           } else {
             generatedItemsContainer.innerHTML = cursor.value.html;
+            const numItems = getNumItems(hours, date.getMinutes(), date.getSeconds()) - generatedItemsContainer.children.length;
+            updateRandomItems(false, numItems);
           }
         }
         // If the container is empty, initialize container with randomly generated items
