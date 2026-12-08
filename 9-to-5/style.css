@@ -103,6 +103,7 @@ body.off .content-on {
 
 .message {
   pointer-events: none;
+  user-select: none;
 }
 
 .message.generated {
