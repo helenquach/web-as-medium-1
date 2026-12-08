@@ -316,11 +316,13 @@ function initializeItems(date) {
     const objectStore = db.createObjectStore("items", { keyPath: "id" });
     objectStore.transaction.oncomplete = () => {
       const itemsObjectStore = db.transaction("items", "readwrite").objectStore("items");
+      const d = new Date();
       itemsObjectStore.add({
         id: 1,
-        date: new Date().toDateString(),
+        date: d.toDateString(),
         html: "",
       })
+      initializeRandomItems(d.getHours(), d.getMinutes(), d.getSeconds());
     }
   }
   // Access database
