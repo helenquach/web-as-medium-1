@@ -23,7 +23,7 @@ document.addEventListener("DOMContentLoaded", () => {
   // If current time is outside of working hours, set initial state to off
   onClock = hours >= 9 && hours < 17;
   if (!onClock) {
-    document.body.classList.add("off");
+    handleOff();
   }
 
   // Initialize items based on current time
@@ -247,13 +247,13 @@ function updateTime() {
 
 /* Transitions from open to closed */
 function closeOffice() {
-  onClock = false;
   document.querySelector(".transition-circle").classList.add("active");
   setTimeout(handleOff, 2000);
 }
 
 /* Clears all items and update content for off screen based on current day */
 function handleOff() {
+  onClock = false;
   clearItems();
   document.querySelector(".transition-circle").classList.remove("active");
   document.body.classList.add("off");
@@ -269,7 +269,6 @@ function handleOff() {
 
 /* Transitions from closed to open */
 function openOffice() {
-  onClock = true;
   const transitionCircle = document.querySelector(".transition-circle");
   transitionCircle.classList.add("white");
   transitionCircle.classList.add("active");
@@ -278,6 +277,7 @@ function openOffice() {
 
 /* Changes look of website to show on status */
 function handleOn() {
+  onClock = true;
   const transitionCircle = document.querySelector(".transition-circle");
   transitionCircle.classList.remove("white");
   transitionCircle.classList.remove("active");
@@ -352,19 +352,30 @@ function initializeItems(date) {
   }
   request.onsuccess = (event) => {
     db = event.target.result;
-    const objectStore = db.transaction("items").objectStore("items");
-    objectStore.openCursor().onsuccess = (event) => {
-      const cursor = event.target.result;
-      if (cursor) {
-        if (date.toDateString() !== cursor.value.date) {
-          const clearRequest = db.transaction("items", "readwrite").objectStore("items").clear();
-          clearRequest.onsuccess = () => {
-            initializeRandomItems(hours, minutes, seconds);
+    const hours = date.getHours();
+    console.log(hours);
+    if (hours >= 9 && hours < 17) {
+      if (!onClock) {
+        handleOn();
+      }
+      const objectStore = db.transaction("items").objectStore("items");
+      objectStore.openCursor().onsuccess = (event) => {
+        const cursor = event.target.result;
+        if (cursor) {
+          if (date.toDateString() !== cursor.value.date) {
+            const clearRequest = db.transaction("items", "readwrite").objectStore("items").clear();
+            clearRequest.onsuccess = () => {
+              initializeRandomItems(hours, minutes, seconds);
+            }
+          } else {
+            generatedItemsContainer.innerHTML += cursor.value.html;
+            cursor.continue();
           }
-        } else {
-          generatedItemsContainer.innerHTML += cursor.value.html;
-          cursor.continue();
         }
+      }
+    } else {
+      if (onClock) {
+        handleOff();
       }
     }
   }
