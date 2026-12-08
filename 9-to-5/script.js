@@ -372,6 +372,8 @@ function initializeItems(date) {
               }
             } else {
               keepData = true;
+              generatedItemsContainer.innerHTML += cursor.value.html;
+              cursor.continue();
             }
             firstChecked = true;
           } else if (keepData) {
