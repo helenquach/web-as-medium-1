@@ -345,12 +345,14 @@ function initializeItems(date) {
   request.onerror = () => {
     console.log("Error accessing database");
   };
+  // Create database
   request.onupgradeneeded = (event) => {
     db = event.target.result;
     const objectStore = db.createObjectStore("items", { keyPath: "id", autoIncrement: true });
     objectStore.createIndex("date", "date", { unique: false });
     objectStore.createIndex("html", "html", { unique: false });
   }
+  // Access database
   request.onsuccess = (event) => {
     db = event.target.result;
     const hours = date.getHours();
@@ -360,26 +362,38 @@ function initializeItems(date) {
       if (!onClock) {
         handleOn();
       }
+      // Iterate through items database and add to generatedItemsContainer
       const objectStore = db.transaction("items").objectStore("items");
       objectStore.openCursor().onsuccess = (event) => {
         const cursor = event.target.result;
         if (cursor) {
+          // If first item has not been checked
           if (!firstChecked) {
+            // True if current date string does not match date of first item in database
             if (date.toDateString() !== cursor.value.date) {
+              // Clear database
               const clearRequest = db.transaction("items", "readwrite").objectStore("items").clear();
               clearRequest.onsuccess = () => {
+                // Initialize container with randomly generated items
                 initializeRandomItems(hours, date.getMinutes(), date.getSeconds());
               }
             } else {
+              // If data matches current date, add this item to the container and continue
               keepData = true;
               generatedItemsContainer.innerHTML += cursor.value.html;
               cursor.continue();
             }
+            // Mark first item as checked
             firstChecked = true;
           } else if (keepData) {
+            // Add rest of the items to the container
             generatedItemsContainer.innerHTML += cursor.value.html;
             cursor.continue();
           }
+        }
+        // If the container is empty, initialize container with randomly generated items
+        if (generatedItemsContainer.children.length === 0) {
+          initializeRandomItems(hours, date.getMinutes(), date.getSeconds());
         }
       }
     } else {
@@ -423,6 +437,7 @@ function updateRandomItems(currentDate, lastViewedDate) {
   lastViewedDateMinutes = lastViewedDate.getMinutes();
   lastViewedDateSeconds = lastViewedDate.getSeconds();
   if (currentDateHours >= 9 && currentDateHours < 17) {
+    // True if current day does not match last viewed day OR last viewed time is outside of working hours
     if ((currentDate.toDateString() !== lastViewedDate.toDateString()) || (lastViewedDateHours < 9 || lastViewedDateHours >= 17)) {
       lastViewedDateHours = 9;
       lastViewedDateMinutes = 0;
@@ -430,6 +445,7 @@ function updateRandomItems(currentDate, lastViewedDate) {
     } 
     if (!onClock) {
       handleOn();
+      // Clear existing items 
       clearItems(() => {
         // Generate random items based on elapsed time since last viewed date
         const numItems = getNumItems(currentDateHours, currentDateMinutes, currentDateSeconds) - getNumItems(lastViewedDateHours, lastViewedDateMinutes, lastViewedDateSeconds);
@@ -451,7 +467,7 @@ function updateRandomItems(currentDate, lastViewedDate) {
   }
 }
 
-/* Returns number of items that should appear based on inputted time */
+/* Returns number of items that should exist in container based on inputted time */
 function getNumItems(hours, minutes, seconds) {
   let numItems = 0;
   switch (hours) {
