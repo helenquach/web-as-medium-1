@@ -50,6 +50,108 @@ img {
   user-select: none;
 }
 
+.info-wrapper {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.info-button {
+  position: absolute;
+  bottom: 1em;
+  left: 1em;
+  z-index: 9999;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background-color: white;
+  color: black;
+  border: 1px solid black;
+  font-size: 1.25em;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  font-family: "Times New Roman", serif;
+  font-style: italic;
+}
+
+.info-button:hover {
+  background-color: black;
+  color: white;
+  border: 1px solid white;
+  cursor: pointer;
+  transition: all 0.2s ease-in-out;
+}
+
+.info-button.black {
+  background-color: black;
+  color: white;
+  border: 1px solid white;
+}
+
+.info-button.black:hover {
+  background-color: white;
+  color: black;
+  border: 1px solid black;
+  cursor: pointer;
+  transition: all 0.2s ease-in-out;
+}
+
+.info-button-content {
+  transform: translate(0, -1px);
+}
+
+#info-dialog {
+  background: black;
+  color: white;
+  border: 1px solid white;
+  position: relative;
+  padding-top: 1.5em;
+  padding-left: 2em;
+  padding-right: 2em;
+  padding-bottom: 0em;
+  justify-self: center;
+  align-self: center;
+  margin: 0 2em;
+  width: 75%;
+  max-width: 480px;
+  max-height: 80%;
+  overflow: scroll;
+  scrollbar-color: white black;
+  scrollbar-width: thin;
+}
+
+#info-dialog button {
+  position: absolute;
+  top: 1.25em;
+  right: 1em;
+  background: none;
+  color: white;
+  font-family: "aptos", sans-serif;
+  font-weight: 400;
+  font-style: normal;
+  border: none;
+}
+
+#info-dialog h4 {
+  margin-bottom: 8px;
+}
+
+#info-dialog a {
+  color: white;
+  overflow-wrap: anywhere;
+}
+
+#info-dialog p {
+  margin-top: 0;
+  margin-bottom: 16px;
+}
+
+#info-dialog button:hover {
+  cursor: pointer;
+  text-decoration: underline;
+}
+
 .test-buttons {
   position: absolute;
   top: 1em;
@@ -62,7 +164,7 @@ img {
 .test-form {
   position: absolute;
   top: 1em;
-  right: 1em;
+  right: 3em;
   display: flex;
   gap: 4px;
   background-color: white;
@@ -84,9 +186,19 @@ body.off .test-form {
   position: absolute;
   top: 1em;
   z-index: 9997;
-  color: white;
-  mix-blend-mode: exclusion;
+  color: black;
+  background-color: white;
+  padding: 4px 12px;
+  border-radius: 16px;
+  border: 1px solid black;
 }
+
+.date-time-wrapper.black {
+  color: white;
+  background-color: black;
+  border: 1px solid white;
+}
+
 .content-on, .content-off {
   font-size: 1.5em;
 }

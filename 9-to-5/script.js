@@ -21,7 +21,7 @@ document.addEventListener("DOMContentLoaded", () => {
   seconds = d.getSeconds();
 
   // If current time is outside of working hours, set initial state to off
-  onClock = hours >= 9 && hours < 17;
+  onClock = isOnClock(hours, d.getDay()); // TRUE if current time is between 9AM and 5PM on a weekday
   if (!onClock) {
     handleOff();
   }
@@ -58,11 +58,13 @@ document.addEventListener("DOMContentLoaded", () => {
     minutesValue = document.querySelector("#minutes-input").value;
     if (!hoursValue && !minutesValue) {
       initializeRandomItems(hours, minutes, seconds);
+      handleDarkUI(hours);
     } else {
       let hoursValueInt = hoursValue ? parseInt(hoursValue) : 0;
       let minutesValueInt = minutesValue ? parseInt(minutesValue) : 0;
       if (hoursValueInt >= 0 && hoursValueInt < 25 && minutesValueInt >= 0 && minutesValueInt < 60) {
         initializeRandomItems(hoursValueInt, minutesValueInt, 0);
+        handleDarkUI(hoursValueInt);
       }
     }
   });
@@ -78,16 +80,40 @@ document.addEventListener("DOMContentLoaded", () => {
       const lastViewedDateHours = lastViewedDate.getHours();
       let clearItems = false;
       let numItems;
-      if ((lastViewedDate.toDateString() !== d.toDateString()) || (lastViewedDateHours < 9 || lastViewedDateHours >= 17)) {
-        numItems = getNumItems(d.getHours(), d.getMinutes(), d.getSeconds());
-        clearItems = true;
-      } else {
-        numItems = getNumItems(d.getHours(), d.getMinutes(), d.getSeconds()) - getNumItems(lastViewedDateHours, lastViewedDate.getMinutes(), lastViewedDate.getSeconds());
+
+      if (isOnClock(d.getHours(), d.getDay())) {
+        if (!onClock) {
+          handleOn();
+        }
+        if ((lastViewedDate.toDateString() !== d.toDateString()) || !isOnClock(lastViewedDateHours, lastViewedDate.getDay())) {
+          numItems = getNumItems(d.getHours(), d.getMinutes(), d.getSeconds());
+          clearItems = true;
+        } else {
+          numItems = getNumItems(d.getHours(), d.getMinutes(), d.getSeconds()) - getNumItems(lastViewedDateHours, lastViewedDate.getMinutes(), lastViewedDate.getSeconds());
+        }
+        updateRandomItems(clearItems, numItems);
+        handleDarkUI(d.getHours());
+
+      } else if (onClock) {
+        handleOff();
       }
-      updateRandomItems(clearItems, numItems);
     }
   });
 });
+
+function isOnClock(hours, day) {
+  return hours >= 9 && hours < 17 && day >= 1 && day <= 5; // TRUE if current time is between 9AM and 5PM on a weekday
+}
+
+function handleDarkUI(hours) {
+  if (hours < 9 || hours >= 15) {
+    document.querySelector(".date-time-wrapper").classList.add("black");
+    document.querySelector(".info-button").classList.add("black");
+  } else {
+    document.querySelector(".date-time-wrapper").classList.remove("black");
+    document.querySelector(".info-button").classList.remove("black");
+  }
+}
 
 // Creates a new message and adds it to the items container
 function addMessage() {
@@ -186,6 +212,10 @@ function updateTime() {
     closeOffice();
   }
 
+  if (hours === 15 && minutes === 0 && seconds === 0) {
+    handleDarkUI(hours);
+  }
+
   // Update counter and generate random items based on the current time
   updateCounter();
 
@@ -216,13 +246,19 @@ function handleOff() {
   clearItems(() => {
     document.querySelector(".transition-circle").classList.remove("active");
     document.body.classList.add("off");
+    document.querySelector(".date-time-wrapper").classList.add("black");
+    document.querySelector(".info-button").classList.add("black");
     const d = new Date();
     let day = d.getDay();
+    let hours = d.getHours();
     const workMessage = document.querySelector("#work-message");
-    if (day < 5) { // TRUE if day is not Friday nor Saturday
+
+    if (day >= 1 && day <= 5 && hours < 9) { // TRUE if it's a weekday before 9AM
       workMessage.textContent = "Work will start at 9:00 a.m.";
-    } else {
-      workMessage.textContent = "Work will start at 9:00 a.m. on Monday.";
+    } else if ((day >= 1 && day < 5 && hours >= 17) || (day === 0)) { // TRUE if it's MON-THURS after 5PM or it's SUN
+      workMessage.textContent = "Work will start tomorrow at 9:00 a.m.";
+    } else if ((day === 6) || (day === 5 && hours >= 17)) { // TRUE if it's SAT or it's FRI after 5PM
+      workMessage.textContent = "Work will start on Monday at 9:00 a.m.";
     }
   });
 }
@@ -242,6 +278,8 @@ function handleOn() {
   transitionCircle.classList.remove("white");
   transitionCircle.classList.remove("active");
   document.body.classList.remove("off");
+  document.querySelector(".date-time-wrapper").classList.remove("black");
+  document.querySelector(".info-button").classList.remove("black");
 }
 
 /* Determines whether or not to generate an item based on counter value */
@@ -329,7 +367,7 @@ function initializeItems(date) {
   request.onsuccess = (event) => {
     db = event.target.result;
     const hours = date.getHours();
-    if (hours >= 9 && hours < 17) {
+    if (isOnClock(hours, date.getDay())) {
       if (!onClock) {
         handleOn();
       }
@@ -340,7 +378,7 @@ function initializeItems(date) {
         if (cursor) {
           if (date.toDateString() !== cursor.value.date) {
             clearItems(() => {
-              initializeRandomItems(hours, date.getMinutes(), date.getSeconds());
+              initializeRandomItems(hours, date.getMinutes(), date.getSeconds(), date.getDay());
             });
           } else {
             generatedItemsContainer.innerHTML = cursor.value.html;
@@ -350,7 +388,7 @@ function initializeItems(date) {
         }
         // If the container is empty, initialize container with randomly generated items
         if (generatedItemsContainer.children.length === 0) {
-          initializeRandomItems(hours, date.getMinutes(), date.getSeconds());
+          initializeRandomItems(hours, date.getMinutes(), date.getSeconds(), date.getDay());
         }
       }
     } else {
@@ -362,8 +400,8 @@ function initializeItems(date) {
 }
 
 /* Initializes state by generating an amount of items based on inputted time */
-function initializeRandomItems(hours, minutes, seconds) {
-  if (hours >= 9 && hours < 17) {
+function initializeRandomItems(hours, minutes, seconds, day) {
+  if (isOnClock(hours, day)) {
     if (!onClock) {
       handleOn();
     }
