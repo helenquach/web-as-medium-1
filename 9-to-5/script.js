@@ -109,9 +109,11 @@ function handleDarkUI(hours) {
   if (hours < 9 || hours >= 15) {
     document.querySelector(".date-time-wrapper").classList.add("black");
     document.querySelector(".info-button").classList.add("black");
+    document.querySelector("#info-dialog").classList.add("black");
   } else {
     document.querySelector(".date-time-wrapper").classList.remove("black");
     document.querySelector(".info-button").classList.remove("black");
+    document.querySelector("#info-dialog").classList.remove("black");
   }
 }
 
@@ -248,6 +250,7 @@ function handleOff() {
     document.body.classList.add("off");
     document.querySelector(".date-time-wrapper").classList.add("black");
     document.querySelector(".info-button").classList.add("black");
+    document.querySelector("#info-dialog").classList.add("black");
     const d = new Date();
     let day = d.getDay();
     let hours = d.getHours();
@@ -280,6 +283,7 @@ function handleOn() {
   document.body.classList.remove("off");
   document.querySelector(".date-time-wrapper").classList.remove("black");
   document.querySelector(".info-button").classList.remove("black");
+  document.querySelector("#info-dialog").classList.remove("black");
 }
 
 /* Determines whether or not to generate an item based on counter value */

@@ -102,9 +102,9 @@ img {
 }
 
 #info-dialog {
-  background: black;
-  color: white;
-  border: 1px solid white;
+  background: white;
+  color: black;
+  border: 1px solid black;
   position: relative;
   padding-top: 0em;
   padding-bottom: 2em;
@@ -115,8 +115,15 @@ img {
   max-width: 480px;
   max-height: 80%;
   overflow: scroll;
-  scrollbar-color: white black;
+  scrollbar-color: black white;
   scrollbar-width: thin;
+}
+
+#info-dialog.black {
+  background: black;
+  color: white;
+  border: 1px solid white;
+  scrollbar-color: white black;
 }
 
 #info-dialog .info-content {
@@ -131,20 +138,29 @@ img {
   width: 100%;
   max-width: 480px;
   height: 1.5em;
-  background-color: black;
+  background-color: white;
   padding-top: 1em;
   display: flex;
   justify-content: flex-end;
+  box-shadow: 0px 8px 16px rgba(255, 255, 255, 1);
+}
+
+#info-dialog.black .close-button-wrapper {
+  background-color: black;
   box-shadow: 0px 8px 16px rgba(0, 0, 0, 1);
 }
 
 #info-dialog button {
   background: none;
-  color: white;
+  color: black;
   font-family: "aptos", sans-serif;
   font-weight: 400;
   font-style: normal;
   border: none;
+}
+
+#info-dialog.black button {
+  color: white;
 }
 
 #info-dialog #about-header {
@@ -156,8 +172,12 @@ img {
 }
 
 #info-dialog a {
-  color: white;
+  color: black;
   overflow-wrap: anywhere;
+}
+
+#info-dialog.black a {
+  color: white;
 }
 
 #info-dialog p {
