@@ -106,10 +106,8 @@ img {
   color: white;
   border: 1px solid white;
   position: relative;
-  padding-top: 1.5em;
-  padding-left: 2em;
-  padding-right: 2em;
-  padding-bottom: 0em;
+  padding-top: 0em;
+  padding-bottom: 2em;
   justify-self: center;
   align-self: center;
   margin: 0 2em;
@@ -121,16 +119,36 @@ img {
   scrollbar-width: thin;
 }
 
+#info-dialog .info-content {
+  padding-left: 2em;
+  padding-right: 2em;
+}
+
+#info-dialog .close-button-wrapper {
+  position: fixed;
+  margin-top: 0;
+  margin-left: 0;
+  width: 100%;
+  max-width: 480px;
+  height: 1.5em;
+  background-color: black;
+  padding-top: 1em;
+  display: flex;
+  justify-content: flex-end;
+  box-shadow: 0px 8px 16px rgba(0, 0, 0, 1);
+}
+
 #info-dialog button {
-  position: absolute;
-  top: 1.25em;
-  right: 1em;
   background: none;
   color: white;
   font-family: "aptos", sans-serif;
   font-weight: 400;
   font-style: normal;
   border: none;
+}
+
+#info-dialog #about-header {
+  padding-top: 2em;
 }
 
 #info-dialog h4 {
