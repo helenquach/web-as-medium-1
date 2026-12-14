@@ -32,6 +32,12 @@ document.addEventListener("DOMContentLoaded", () => {
   // Start the clock
   updateTime();
 
+  document.querySelector(".info-button").addEventListener("click", () => {
+    const infoDialog = document.querySelector("#info-dialog");
+    infoDialog.showModal();
+    infoDialog.scrollTo(0,0);
+  });
+
   /* Test button click handlers */
   document.querySelector(".add-item-button").addEventListener("click", () => {
     generateRandomItem();
