@@ -63,13 +63,13 @@ document.addEventListener("DOMContentLoaded", () => {
     hoursValue = document.querySelector("#hours-input").value;
     minutesValue = document.querySelector("#minutes-input").value;
     if (!hoursValue && !minutesValue) {
-      initializeRandomItems(hours, minutes, seconds);
+      initializeRandomItems(hours, minutes, seconds, d.getDay());
       handleDarkUI(hours);
     } else {
       let hoursValueInt = hoursValue ? parseInt(hoursValue) : 0;
       let minutesValueInt = minutesValue ? parseInt(minutesValue) : 0;
       if (hoursValueInt >= 0 && hoursValueInt < 25 && minutesValueInt >= 0 && minutesValueInt < 60) {
-        initializeRandomItems(hoursValueInt, minutesValueInt, 0);
+        initializeRandomItems(hoursValueInt, minutesValueInt, 0, d.getDay());
         handleDarkUI(hoursValueInt);
       }
     }
@@ -112,7 +112,7 @@ function isOnClock(hours, day) {
 }
 
 function handleDarkUI(hours) {
-  if (hours < 9 || hours >= 15) {
+  if (hours < 9 || hours >= 17) {
     document.querySelector(".date-time-wrapper").classList.add("black");
     document.querySelector(".info-button").classList.add("black");
     document.querySelector("#info-dialog").classList.add("black");
@@ -282,14 +282,16 @@ function openOffice() {
 
 /* Changes look of website to show on status */
 function handleOn() {
-  onClock = true;
-  const transitionCircle = document.querySelector(".transition-circle");
-  transitionCircle.classList.remove("white");
-  transitionCircle.classList.remove("active");
-  document.body.classList.remove("off");
-  document.querySelector(".date-time-wrapper").classList.remove("black");
-  document.querySelector(".info-button").classList.remove("black");
-  document.querySelector("#info-dialog").classList.remove("black");
+  clearItems(() => {
+    onClock = true;
+    const transitionCircle = document.querySelector(".transition-circle");
+    transitionCircle.classList.remove("white");
+    transitionCircle.classList.remove("active");
+    document.body.classList.remove("off");
+    document.querySelector(".date-time-wrapper").classList.remove("black");
+    document.querySelector(".info-button").classList.remove("black");
+    document.querySelector("#info-dialog").classList.remove("black");
+  });
 }
 
 /* Determines whether or not to generate an item based on counter value */
@@ -342,8 +344,8 @@ function resetCounter() {
 
 /* Generates either an item or an image */
 function generateRandomItem() {
-  // 10% chance of generating an image instead of a message
-  const generateImage = Math.random() < 0.1;
+  // 5% chance of generating an image instead of a message
+  const generateImage = Math.random() < 0.05;
   if (generateImage) {
     addImage();
   } else {
@@ -370,28 +372,34 @@ function initializeItems(date) {
         date: d.toDateString(),
         html: "",
       })
-      initializeRandomItems(d.getHours(), d.getMinutes(), d.getSeconds());
+      initializeRandomItems(d.getHours(), d.getMinutes(), d.getSeconds(), d.getDay());
     }
   }
   // Access database
   request.onsuccess = (event) => {
-    db = event.target.result;
-    const hours = date.getHours();
-    if (isOnClock(hours, date.getDay())) {
+    if (isOnClock(hours, date.getDay())) { // TRUE if current time is between 9AM and 5PM on a weekday
       if (!onClock) {
         handleOn();
       }
-      // Iterate through items database and add to generatedItemsContainer
-      const objectStore = db.transaction("items").objectStore("items");
-      objectStore.openCursor().onsuccess = (event) => {
-        const cursor = event.target.result;
-        if (cursor) {
-          if (date.toDateString() !== cursor.value.date) {
+      db = event.target.result;
+      const objectStore = db.transaction("items", "readonly").objectStore("items");
+      const request = objectStore.get(1); // Retrieve the item with id 1 from the database
+      request.onerror = () => {
+        console.log("Error adding message to DB");
+      }
+      request.onsuccess = (event) => {
+        const data = event.target.result;
+        const hours = date.getHours();
+        if (data) {
+          // Check if data is more than 1 day old
+          if (date.toDateString() !== data.date) {
+            // If data is more than 1 day old, clear items and initialize with new items
             clearItems(() => {
               initializeRandomItems(hours, date.getMinutes(), date.getSeconds(), date.getDay());
             });
           } else {
-            generatedItemsContainer.innerHTML = cursor.value.html;
+            // If data is from the same day, populate container with items from database and generate any missing items
+            generatedItemsContainer.innerHTML = data.html;
             const numItems = getNumItems(hours, date.getMinutes(), date.getSeconds()) - generatedItemsContainer.children.length;
             updateRandomItems(false, numItems);
           }

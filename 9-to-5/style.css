@@ -107,14 +107,15 @@ img {
   color: black;
   border: 1px solid black;
   position: relative;
-  padding-top: 0em;
+  padding-top: 0;
+  padding-bottom: 2em;
   justify-self: center;
   align-self: center;
   margin: 4em 2em;
   width: 75%;
   max-width: 480px;
   max-height: 70%;
-  overflow: scroll;
+  overflow-y: scroll;
   scrollbar-color: black white;
   scrollbar-width: thin;
 }
@@ -129,7 +130,6 @@ img {
 #info-dialog .info-content {
   padding-left: 2em;
   padding-right: 2em;
-  padding-bottom: 2em;
 }
 
 #info-dialog .close-button-wrapper {
