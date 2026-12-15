@@ -213,8 +213,9 @@ img {
   width: 24px;
 }
 
-body.off .test-form {#
+body.off .test-form {
   background-color: black;
+  color: white;
 }
 
 .date-time-wrapper {
