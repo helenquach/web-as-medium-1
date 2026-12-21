@@ -9,7 +9,7 @@ document.addEventListener("DOMContentLoaded", () => {
   let sortBy = 'featured';
   const filterTag = document.body.dataset.tag;
 
-  document.querySelector('.title').textContent = `Cats with the tag \u{2018}${filterTag}\u{2019}`;
+  document.querySelector('.title').textContent = `Cats tagged \u{2018}${filterTag}\u{2019}`;
 
    /* Create frames */
 

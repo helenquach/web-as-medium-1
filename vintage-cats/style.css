@@ -563,6 +563,11 @@ a:hover ~ .preview {
     transform: translate(0, -25%);
   }
 
+  #herman-and-vermin {
+    width: 85%;
+    max-width: 800px;
+  }
+
   #window-cat.featured a {
     transform: translate(-15%, -40%);
   }

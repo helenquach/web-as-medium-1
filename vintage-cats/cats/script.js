@@ -16,7 +16,7 @@ document.addEventListener("DOMContentLoaded", () => {
       const tagElement = tagTemplate.cloneNode(true);
       const tagLink = tagElement.querySelector('a');
       tagLink.href = `../tagged/${tagSlug}.html`;
-      tagLink.textContent = '#' + tag;
+      tagLink.textContent = tag;
       tagElement.classList.remove('template');
       tagsValue.append(tagElement);
     })
@@ -40,7 +40,7 @@ document.addEventListener("DOMContentLoaded", () => {
     cursor.style.transform = `translate(${e.clientX}px, ${e.clientY}px)`;
   });
 
-  document.querySelectorAll('a, .hover-effect').forEach((link) => {
+  document.querySelectorAll('a, .hover-effect, .tag').forEach((link) => {
     link.addEventListener('mouseover', () => {
       cursor.classList.add('hover');
     });
@@ -56,16 +56,31 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   });
 
+  const inverseColorClass = `color${cat.backgroundColorClass.substring(10)}`;
+  const inverseBackgroundClass = `background${cat.foregroundColorClass.substring(5)}`;
+
   const tooltip = document.querySelector(".tooltip");
 
   const currentImage = document.querySelector(".current-image img");
   const toggleButton = document.querySelector(".toggle-button");
+  toggleButton.classList.add(cat.foregroundColorClass);
+  toggleButton.classList.add(cat.backgroundColorClass);
+  tooltip.classList.add(inverseColorClass);
+  tooltip.classList.add(inverseBackgroundClass);
   toggleButton.addEventListener("mouseover", () => {
     tooltip.classList.remove("hidden");
+    toggleButton.classList.remove(cat.foregroundColorClass);
+    toggleButton.classList.remove(cat.backgroundColorClass);
+    toggleButton.classList.add(inverseColorClass);
+    toggleButton.classList.add(inverseBackgroundClass);
   });
   toggleButton.addEventListener("mouseout", () => {
     tooltip.classList.add("hidden");
-  });
+    toggleButton.classList.remove(inverseColorClass);
+    toggleButton.classList.remove(inverseBackgroundClass);
+    toggleButton.classList.add(cat.foregroundColorClass);
+    toggleButton.classList.add(cat.backgroundColorClass);
+  })
   toggleButton.addEventListener("click", () => {
     if (currentImage.classList.contains("full-image")) {
       currentImage.classList.remove("full-image");
@@ -82,6 +97,17 @@ document.addEventListener("DOMContentLoaded", () => {
       document.body.scrollTop = 120;
       document.documentElement.scrollTop = 120;
     }
+  });
+  const tagElements = document.querySelectorAll('.tag:not(.template)');
+  tagElements.forEach((tagElement) => {
+    tagElement.addEventListener('mouseover', () => {
+      tagElement.classList.add(inverseColorClass);
+      tagElement.classList.add(inverseBackgroundClass);
+    });
+    tagElement.addEventListener('mouseout', () => {
+      tagElement.classList.remove(inverseColorClass);
+      tagElement.classList.remove(inverseBackgroundClass);
+    });
   });
 
   const sortedCats = cats.toSorted((cat1, cat2) => parseInt(cat1.sortByDate) - parseInt(cat2.sortByDate)); // sorted by Date (Oldest to newest)

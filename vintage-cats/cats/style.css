@@ -67,7 +67,6 @@ body {
   background-color: var(--blue);
 }
 
-
 .background-teal {
   background-color: var(--teal);
 }
@@ -85,6 +84,10 @@ body {
 
 .background-dark-red {
   background-color: var(--dark-red);
+}
+
+.background-cream {
+  background-color: var(--cream);
 }
 
 .color-dark-blue {
@@ -137,6 +140,10 @@ body {
 
 .color-dark-red {
   color: var(--dark-red);
+}
+
+.color-teal {
+  color: var(--teal);
 }
 
 a {
@@ -319,52 +326,41 @@ h1, h2 {
 
 .tag {
   display: inline;
+  border: 1.5px solid;
+  padding: 0.25em 0.75em; 
+  border-radius: 2em;
 }
 
-.tag:hover {
-  text-decoration: underline;
+.tag.template {
+  display: none;
 }
 
 .toggle-button {
   display: flex;
-  position: absolute;
   justify-content: center;
   align-items: center;
-  top: 2em;
-  right: 2em;
+  justify-self: end;
   height: 3em;
   width: 3em;
   border-radius: 50%;
   border: 1.5px solid;
-  background-color: rgba(0,0,0,0.8);
-  color: var(--cream);
-  opacity: 0;
   transition: opacity 0.3s ease;
 }
 
-.current-image:hover > .toggle-button {
-  opacity: 1;
-}
-
-.current-image:has(.full-image) .show-icon {
+.current-image:has(.full-image) + .toggle-button > .show-icon {
   display: block;
 }
 
-.current-image:has(.full-image) .hide-icon {
+.current-image:has(.full-image) + .toggle-button > .hide-icon {
   display: none;
 }
 
-.current-image:has(.frame-image) .show-icon {
+.current-image:has(.frame-image) + .toggle-button > .show-icon {
   display: none;
 
 }
-.current-image:has(.frame-image) .hide-icon {
+.current-image:has(.frame-image) + .toggle-button > .hide-icon {
   display: block;
-}
-
-.toggle-button:hover {
-  background-color: var(--cream);
-  color: rgba(0,0,0,1);
 }
 
 .hidden {
@@ -380,8 +376,6 @@ h1, h2 {
   font-optical-sizing: auto;
   font-weight: 400;
   font-style: normal;
-  color: var(--cream);
-  background-color: rgba(0,0,0,0.8);
 }
 
 @media screen and (max-width: 768px) {
