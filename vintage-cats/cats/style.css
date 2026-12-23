@@ -322,6 +322,9 @@ h1, h2 {
 
 .tags .value {
   line-height: 1.5em;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5em;
 }
 
 .tag {
